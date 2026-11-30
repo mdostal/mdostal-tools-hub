@@ -1,0 +1,122 @@
+id: m2-proof-harness
+epic: tools-mdostal-com-motion
+title: Browser and performance harness (Playwright, axe baseline, frame capture, Lighthouse runner, 404 probe, measurement targets)
+status: pending
+complexity: high
+methodology: tdd
+depends_on: [m1-motion-tokens]
+
+description: |
+  Everything later stories need to prove themselves. All browser runs on dragon
+  (`ssh -o BatchMode=yes` to the build box, `bash -c`, `. ~/.nvm/nvm.sh; nvm use 24`, TMPDIR=/pantheon/scratch/tmp,
+  write only under /pantheon, clean up; kill only own PIDs).
+  - Dev deps: @playwright/test, @axe-core/playwright (0 browser bytes). Scripts: `e2e`, `perf:baseline`, `perf:compare` (`typecheck` and `test` already exist from m1).
+  - First full gate run: covers m1's changes too (m1 was gated with Story 0's runner only).
+  - playwright.config.ts projects: chromium-desktop 1440x900; chromium-phone 400x860 isMobile hasTouch;
+    webkit-iphone (WebKit on Linux, labelled "not iOS Safari"). Both colour schemes via a fixture.
+  - e2e/helpers: `waitForAllImages()` (scrolls and waits on every img.complete; fixes the Story 0 lazy-image caveat),
+    `captureFrames(page, action, {everyMs: 50, durationMs})`, `recordVideo` option, `computedMotion(el)` (transform, scale, translate (Tailwind 4 classes set the individual properties),
+    transition/animation durations).
+  - scripts/perf/: extend baseline.sh (promoted and parameterised in m1); promote lh-summary.cjs; `compare.mjs` reads two summaries and applies the
+    design §7 tolerance (LCP/FCP +100 ms, TBT +20 ms, CLS +0.01, perf -2; JS/CSS as cumulative allowances from
+    scripts/perf/allowances.json via `--story <id>`: JS +0.2 KB before m4, +0.5 KB from m4, +2.0 KB from m6; CSS +2 KB),
+    exit 1 with the failing metric named.
+  - 404 probe (scripts/perf/probe-404.mjs): Playwright navigation timing, PerformanceObserver LCP/CLS, long tasks summed as a
+    TBT proxy, CDP CPU throttle 4x; 3 runs, median. Lighthouse refuses 404 documents (Story 0).
+  - Axe baseline: run axe on unchanged control for `/` in dark+light at 1440 and 400; write docs/axe-baseline.md listing each
+    violation (rule id, target, scheme, width). The e2e gate from here on is "no violation not in the baseline".
+  - Measurement targets (design §3.8): push branch `perf/control` at the commit the epic branched from (preview build,
+    never merged, deleted after m8). If operator decision D7 (Preview env vars + automation bypass) is done: control and
+    branch previews, requests carry the bypass header (secret from Portunus, never logged) and `x-vercel-skip-toolbar: 1`.
+    If not: build both on dragon with `next build && next start`, NEXT_PUBLIC_* values supplied at build time from
+    `vercel env pull --environment=production` into a file under /pantheon/scratch (never committed, deleted after the run).
+  - A smoke e2e on `/`: page renders, every card has a primary link, no console errors.
+
+acceptance_criteria:
+  - "Given `pnpm e2e` on dragon against the control target, then the smoke suite passes on all three projects."
+  - "Given a full-page proof capture, then no img inside the page is incomplete at capture time (helper asserts it)."
+  - "Given `scripts/perf/compare.mjs` with a synthetic summary that is 101 ms worse on LCP, then it exits 1 naming LCP; with one 99 ms worse it exits 0."
+  - "Given the 404 probe on the control, then it prints median LCP, CLS and long-task sum for 3 runs and exits 0."
+  - "Given docs/axe-baseline.md, then every listed violation reproduces on the control, and the axe e2e fails when a new violation is injected in a test fixture."
+  - "Given the targets section of README (Motion and tests), then it states which target mode was used (preview or dragon) and why."
+  - "Given Lighthouse control vs branch, then no metric is worse beyond tolerance (the harness adds no browser bytes)."
+
+steps:
+  - id: research
+    description: Check Playwright/axe versions compatible with Node 24 on dragon; confirm cached browsers; confirm D7 status with the operator's answer recorded in the epic; check vercel env pull works read-only.
+    agent: researcher
+  - id: test-spec
+    description: Write failing tests for compare.mjs thresholds, waitForAllImages, the smoke suite and the axe-baseline gate before implementing the helpers.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Add configs, helpers, scripts/perf/*, control branch, axe baseline doc. Do not modify the tests.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Verify on dragon, check no secret value appears in any file, log or commit; check cleanup of /pantheon/scratch.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push to feat/tools-mdostal-com-motion.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline/baseline.sh
+      purpose: Origin of scripts/perf/baseline.sh (promoted and parameterised in m1; extended here).
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline/lh-summary.cjs
+      purpose: Median summariser to promote.
+    - path: src/app/GroupedToolSections.tsx
+      purpose: Card variants the smoke test must cover (ToolCard, FrameworkCard, family-only, placeholder).
+
+files_to_modify:
+  - file: playwright.config.ts
+    change: new
+  - file: e2e/helpers/*.ts
+    change: new helpers
+  - file: e2e/smoke.spec.ts
+    change: new
+  - file: e2e/axe.spec.ts
+    change: new, no-new-violations gate
+  - file: scripts/perf/{lh-summary.cjs,compare.mjs,allowances.json,probe-404.mjs}
+    change: new (baseline.sh already promoted in m1; extended here)
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/axe-baseline.md
+    change: new
+  - file: package.json
+    change: scripts + dev deps
+  - file: README.md
+    change: harness and targets section
+
+design_decisions:
+  - decision: Gate axe on "no new violations" against a recorded baseline.
+    rationale: Pre-existing light-scheme accent-text contrast is a brand decision (D10), not motion work.
+  - decision: Control is a never-merged preview branch at the base commit.
+    rationale: Before/after must be the same target kind (grill r1 H8, r2 H13); production is not comparable to a preview.
+
+cross_cutting:
+  - concern: secrets-hygiene
+    action: "Bypass secret only via Portunus at run time, sent as a header, never written to a file in the repo or logged; vercel env pull output lives only under /pantheon/scratch and is deleted after each run; .gitignore already covers .env*."
+  - concern: documentation
+    action: "README harness section; axe-baseline.md."
+
+risks:
+  - severity: high
+    description: Previews are behind Vercel SSO and have no env vars (verified 2026-11-30).
+    mitigation: D7 asks the operator; dragon next start fallback is fully specified.
+  - severity: medium
+    description: /pantheon has about 8 GB free.
+    mitigation: Every run writes under /pantheon/scratch/tools-mdostal-*/ and deletes raw JSON/video after summarising.
+
+metric:
+  applies: false
+  justification: "Harness story: it adds no user-visible behaviour; its correctness is proven by the threshold and smoke tests in its own acceptance criteria and used by every later story's metric."
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/design-discussion.md
+    relevant_excerpt: |
+      §3.7 m2: Playwright projects, axe baseline, frame capture, scripts/perf, waitForAllImages.
+      §3.8 measurement targets: perf/control branch, D7 preview path, dragon build-time env fallback.
+      §7 tolerances: LCP/FCP +100 ms, TBT +20 ms, CLS +0.01, perf -2; cumulative JS +0.2/+0.5 (m4)/+2.0 KB (m6), CSS +2 KB.

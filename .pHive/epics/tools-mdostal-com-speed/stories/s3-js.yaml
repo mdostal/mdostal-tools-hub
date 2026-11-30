@@ -1,0 +1,76 @@
+id: s3-js
+epic: tools-mdostal-com-speed
+title: "JS: server/client boundaries, route splitting and dead dependencies, each with a written result"
+status: pending
+complexity: low
+methodology: tdd
+depends_on: [s2-images]
+
+description: |
+  Measure-and-record story (expected result: no code change). From s0's experimental-analyze report:
+  - Boundaries: the only client components are the motion epic's TouchActivation (m4) and OpeningLink (m6), as kept by
+    motion decision D3; assert no other "use client" exists and @sanity/* is absent from every client chunk.
+  - Route splitting: one native route; nothing to split (recorded).
+  - Dead dependencies: run a dependency-usage scan once on dragon (npx, not added to package.json); remove anything
+    unused with proof.
+  - The App Router runtime is not removed (high risk, small gain).
+  Test first: a unit test asserting the allowed client-component list and an e2e asserting no @sanity code in client
+  chunks.
+
+acceptance_criteria:
+  - "Given src/, then the set of files with \"use client\" equals the allowed list."
+  - "Given the built client chunks, then none contains @sanity/client or @sanity/image-url code."
+  - "Given docs/speed-results.md, then the JS row lists chunk bytes, the scan result and any removal."
+  - "Given Lighthouse vs s0-control, then JS KB does not rise and nothing regresses; motion suite green."
+
+steps:
+  - id: research
+    description: Read the analyze output; run the dependency scan.
+    agent: researcher
+  - id: test-spec
+    description: Write the allowed-client-list test and the chunk-content e2e.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Remove proven-dead deps if any; write the JS row.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Verify claims against the build.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: package.json
+      purpose: Dependencies to check.
+
+files_to_modify:
+  - file: test/client-boundary.test.ts
+    change: new
+  - file: e2e/chunks.spec.ts
+    change: new
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/speed-results.md
+    change: JS row
+
+metric:
+  applies: true
+  name: js_kb_home
+  direction: down
+  unit: KB transferred (Lighthouse mobile)
+  baseline: "s0-control value (Story 0: 153.1)"
+  target: "s0-control value or lower"
+  window: story-integrate
+  source: {kind: manual, ref: "docs/speed-results.md JS row"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-speed/docs/design-discussion.md
+    relevant_excerpt: |
+      s3: report bytes per chunk; confirm @sanity/* absent from client chunks; route splitting recorded; dead deps scanned once.

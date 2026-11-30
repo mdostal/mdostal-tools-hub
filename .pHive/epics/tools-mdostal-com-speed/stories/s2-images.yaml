@@ -1,0 +1,115 @@
+id: s2-images
+epic: tools-mdostal-com-speed
+title: "Images: per-slot sizes, no Sanity upscale, position-based LCP hint, trimmed srcset, AVIF only if measured better"
+status: pending
+complexity: high
+methodology: tdd
+depends_on: [s1-fonts]
+
+description: |
+  The LCP element on `/` is a lazy-loaded screenshot (Story 0). Changes (design s2):
+  (a) ToolPreview takes `sizes` from its caller. ToolCard: "(min-width: 896px) 414px, (min-width: 640px) calc(50vw - 34px),
+      calc(100vw - 48px)" (max-w-4xl 896 - px-6 48 = 848; two columns with gap-5 20 -> 414). FrameworkCard:
+      "(min-width: 640px) 288px, calc(100vw - 48px)" (sm:w-72).
+  (b) GROQ also reads screenshot.asset->metadata.dimensions; sanityImageUrl width = min(1280, intrinsic width). Today's
+      widths: 792, 824, 4 x 1200, 6 x 1280 (Sanity resizes none of them after this change). ToolEntry shape unchanged
+      for consumers (dimensions used only inside tools.ts/sanity.ts).
+  (c) LCP hint rule in code: in render order, the first card whose preview renders a real screenshot (ToolCard or
+      FrameworkCard; placeholders skipped) gets `preload` + fetchPriority="high" + loading="eager" (Next 16.2.12:
+      preload emits a <link rel=preload> and does not set fetchPriority; priority+preload together throw). The second
+      screenshot-bearing card gets loading="eager" only. Others lazy. No screenshot anywhere -> no hint.
+  (d) images.formats ['image/avif','image/webp'] only if measured smaller at equal quality and first encode on a cold
+      Vercel target < 1 s (operator decision S-D5); needs a Vercel target, else "not measurable", unchanged.
+  (e) imageSizes [32, 48, 64, 96, 128, 288, 384], deviceSizes [414, 640, 828, 1080, 1280]. Failing-first tests pin the
+      exact srcset per slot (Next's getWidths emits the same list for every screenshot) and, for each screenshot with
+      at least two allowed candidates at or above its intrinsic width (today the 792 and 824 px sources: 828 and
+      1080), those two responses differ in bytes by <= 5 % (no upscale cost). The 1200/1280 px sources have at most
+      one candidate above their width: no check, none claimed. Icons (fixed width, 1x/2x) unchanged.
+  multi-zone-routing-safety applies to (b), (d), (e): ToolEntry unchanged, rewrites unchanged, fallback works, and the
+  preview's rendered mount list equals production's (12 mounts), each slash URL 200 (a GROQ error silently falls back
+  to FALLBACK_TOOLS and drops rewrites, so this check is mandatory).
+
+acceptance_criteria:
+  - "Given the ToolCard and FrameworkCard slots, then each img has the pinned sizes and srcset."
+  - "Given fixtures (first card placeholder; first card FrameworkCard; no screenshots), then the hint lands on the first screenshot-bearing card or nowhere."
+  - "Given `/` on the branch target at 400 px (mobile), then the LCP element is the first screenshot-bearing card's image with fetchpriority=high, not lazy, and a matching <link rel=preload>; at 1440 px (desktop), the LCP element is one of the two first-row screenshot images and neither is lazy."
+  - "Given the Sanity URL for each screenshot, then w = min(1280, intrinsic)."
+  - "Given the preview, then its mount list equals production's and all 12 slash URLs answer 200; with Sanity unset, the fallback PNGs render."
+  - "Given Lighthouse vs s0-control, then mobile LCP on `/` improves or stays within tolerance, image KB does not rise, and no other metric regresses; motion suite green (image src/sizes assertions may be updated, listed in the PR)."
+
+steps:
+  - id: research
+    description: Tabulate the 12 screenshots' intrinsic widths from GROQ; confirm getWidths output for the pinned config in node_modules.
+    agent: researcher
+  - id: test-spec
+    description: Write failing unit tests (sizes, hint rule fixtures, sanityImageUrl width) and e2e (srcset, LCP hints, mount list, byte check).
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Implement (a)-(e); update comments in tools.ts (width rationale) and CONTEXT.md if ToolEntry docs change.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Multi-zone checklist; motion suite; numbers into speed-results.md.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: ToolPreview (37-58) and its two callers.
+    - path: src/lib/sanity.ts
+      purpose: allToolsQuery and sanityImageUrl (32-35, 39-50).
+    - path: src/lib/tools.ts
+      purpose: getTools mapping (width 1200 today) and fallback.
+    - path: next.config.ts
+      purpose: images config, rewrites built from getTools at build time.
+
+files_to_modify:
+  - file: src/app/GroupedToolSections.tsx
+    change: sizes prop, hint props
+  - file: src/app/page.tsx
+    change: compute the hint position
+  - file: src/lib/sanity.ts
+    change: query dimensions, width cap
+  - file: src/lib/tools.ts
+    change: pass width; comment
+  - file: next.config.ts
+    change: imageSizes, deviceSizes, formats (if S-D5)
+  - file: e2e/images.spec.ts
+    change: new
+  - file: test/images.test.ts
+    change: new
+
+cross_cutting:
+  - concern: multi-zone-routing-safety
+    action: "Re-verify all 12 mounts on the preview; mount list equals production; fallback still renders."
+  - concern: documentation
+    action: "tools.ts width comment; CONTEXT.md if ToolEntry docs change; speed-results.md Images row."
+
+risks:
+  - severity: high
+    description: A GROQ projection error falls back silently and drops live rewrites.
+    mitigation: Mount-list equality check on the preview is an acceptance criterion.
+
+metric:
+  applies: true
+  name: lcp_mobile_home
+  direction: down
+  unit: ms (Lighthouse mobile median of 3, change pair)
+  baseline: "s0-control value (Story 0 production: 2002)"
+  target: "s0-control minus 200"
+  window: story-integrate
+  source: {kind: manual, ref: "docs/speed-results.md Images row"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-speed/docs/design-discussion.md
+    relevant_excerpt: |
+      s2 (a)-(e) with the exact sizes strings, hint rule, image config and byte check.

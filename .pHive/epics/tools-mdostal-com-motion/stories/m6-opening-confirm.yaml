@@ -1,0 +1,105 @@
+id: m6-opening-confirm
+epic: tools-mdostal-com-motion
+title: "Success/confirm state: an opening acknowledgement on tool links (JS-off press only; ~1 KB island when JS is on)"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m5-screenshot-peek]
+
+description: |
+  Signature moment 4 (design §3.5), subject to operator decision D3. The page has no forms; the confirm state is
+  "your click on Open/View/chip registered and the next zone has not painted yet".
+  - JS off: m4's press feedback only.
+  - JS on: `src/app/OpeningLink.tsx` (with m4's TouchActivation, one of the only two "use client" components) renders the same <a> (same href, classes, text)
+    for same-origin tool links (Open/View buttons and component chips). On a plain primary click (no modifier keys, not
+    middle click, not target=_blank) it sets data-state="opening" (visual only; no aria-busy). CSS holds the pressed
+    colour + scale and advances the arrow by 2x --motion-distance-nudge (duration-ui). It clears on pageshow (bfcache),
+    on visibilitychange to visible, on Escape, and after 8 s. Never calls preventDefault. (The iOS touchstart listener is m4's
+    TouchActivation.)
+  - Reduced motion: pressed colour held while opening; no scale or arrow motion.
+  - Budget: <= 1.5 KB gzip added to `/` JS (measured with scripts/perf); over budget = fall back to JS-off design.
+  - If D3 = no island: this story ships only the spec documenting the JS-off confirm (press colour) and the e2e for it.
+  Spec first: docs/specs/m6-opening-confirm.md.
+
+acceptance_criteria:
+  - "Given a click on Open with the target request held open by page.route, then within one frame the link has data-state=opening, the pressed colour and (default motion) the advanced arrow; navigation is not prevented (request observed)."
+  - "Given a ctrl/cmd/shift click or a middle click, then no state is set."
+  - "Given the opening state, when Escape is pressed or 8 s pass (mocked clock), then the state clears; when the page is restored from bfcache, then the state is absent."
+  - "Given JS disabled, then links work and only the press feedback appears."
+  - "Given reduced motion, then transform is none and the pressed colour is present while opening."
+  - "Given the built page, then the only client components are TouchActivation (m4) and OpeningLink, and OpeningLink adds <= 1.5 KB gzip JS to `/`."
+  - "Given Lighthouse control vs branch, then no metric worse beyond tolerance (cumulative JS allowance from scripts/perf/allowances.json: +2.0 KB vs control from m6 on)."
+  - "Given the spec, then the moment scores >= 45 with zero automatic fails; route `/` re-scored >= m5's score."
+
+steps:
+  - id: research
+    description: Confirm React 19/Next 16 client-boundary cost; confirm which links are same-origin (GroupedToolSections.tsx:96-108, 207-211); confirm D3 answer.
+    agent: researcher
+  - id: test-spec
+    description: Write failing e2e (held navigation, modifiers, Escape, timeout, bfcache, JS off, reduced motion) and the bytes check.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Spec, OpeningLink component, CSS for data-state=opening. Same href/text/classes as before.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Gate score; auditor probes (keyboard Enter on a link, touch, interruption, navigation back/forward); bytes.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push; proof under docs/proof/m6/.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: OpenAndSourceLinks and chips render the links to wrap.
+
+files_to_modify:
+  - file: src/app/OpeningLink.tsx
+    change: new client component
+  - file: src/app/GroupedToolSections.tsx
+    change: use OpeningLink for same-origin tool links
+  - file: src/app/globals.css
+    change: data-state=opening styles + reduced-motion branch
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/specs/m6-opening-confirm.md
+    change: new
+  - file: e2e/opening.spec.ts
+    change: new
+
+design_decisions:
+  - decision: No aria-busy; visual state only; timeout + Escape exits.
+    rationale: A stuck busy link can be hidden by screen readers (grill r2 H11).
+  - decision: No View Transitions.
+    rationale: No hub-to-hub navigation exists; proxied zones do not opt in (grill r1 H3).
+
+cross_cutting:
+  - concern: documentation
+    action: "Spec; the CONTEXT.md static line is reworded in m7."
+  - concern: multi-zone-routing-safety
+    action: "hrefs unchanged (the speed epic owns href normalisation); verify every live tool link still navigates to the same URL."
+
+risks:
+  - severity: medium
+    description: A client boundary adds runtime JS to a zero-client page.
+    mitigation: Hard 1.5 KB gzip budget and D3; fallback to JS-off design.
+
+metric:
+  applies: true
+  name: route_excellence_score
+  direction: up
+  unit: points
+  baseline: 44
+  target: 45
+  window: story-integrate
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/specs/m6-opening-confirm.md gate table"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/design-discussion.md
+    relevant_excerpt: |
+      §3.5: JS off = press only; JS on = data-state=opening, clears on pageshow, visibilitychange, Escape, 8 s; no preventDefault.

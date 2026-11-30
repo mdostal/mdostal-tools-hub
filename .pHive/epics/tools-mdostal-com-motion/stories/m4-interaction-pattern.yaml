@@ -1,0 +1,122 @@
+id: m4-interaction-pattern
+epic: tools-mdostal-com-motion
+title: "Interaction pattern reused across components: instant focus ring, press (colour + scale), gated hover, arrow nudge"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m3-hero-underline]
+
+description: |
+  Signature moment 3 (design §3.3), one pattern applied to primary buttons (Open/View/Download), component chips,
+  muted text links (header nav, footer, Site page, Source) and accent text links (support links, page.tsx:50, inline). Tailwind 4 @utility classes in globals.css:
+  - `motion-focus`: :focus-visible ring 2px solid var(--focus-ring), offset 2px, instant (no transition on outline).
+    --focus-ring = --accent on dark (~7:1 on #050505), --accent-dark #c05000 on light (~4.6:1 on #fafafa).
+    Target WCAG 2.2 AA (1.4.11, 2.4.7, 2.4.11); 2.4.13 AAA not claimed.
+  - `motion-press`: :active = pressed colour (buttons --accent-pressed + inset 2px rgb(0 0 0/.35); chips border accent
+    + bg accent/10; muted text links --accent dark / --accent-dark light; accent text links underline + --accent-hover)
+    and, on block elements only (buttons, chips; inline links cannot scale), scale(var(--motion-scale-press)); in
+    duration-press ease-brand-press, out duration-ui.
+  - Hover inside @media (hover: hover) and (pointer: fine): buttons -> --accent-hover (replaces hover:opacity-90),
+    links muted -> foreground, chips border -> accent; duration-fast ease-brand-out.
+  - Arrow nudge: wrap the "→" of Open/View in an aria-hidden span (visible string unchanged) that translates
+    --motion-distance-nudge right on gated hover and :focus-visible, duration-ui.
+  - Reduced motion: no scale, no translate; hover and pressed colours stay; ring unchanged.
+  Phone: tap shows the pressed colour (the visible part) plus scale. iOS Safari historically needs a touch listener for
+  :active: this story adds `src/app/TouchActivation.tsx` ("use client", renders null, one passive no-op touchstart
+  listener on document, mounted once in layout.tsx, <= 0.3 KB gzip; subject to operator decision D3). With JS off (or
+  D3 declining it) iOS may show no press (accepted, recorded). Checked in chromium-phone
+  and webkit-iphone projects; real-iPhone check happens in the operator's sample review (labelled unverified until then).
+  Write docs/specs/m4-interaction-pattern.md first.
+
+acceptance_criteria:
+  - "Given keyboard Tab onto any interactive element on `/`, then the ring is fully visible in the first captured frame after the key press (no transition) in both schemes."
+  - "Given each element class (button, chip, text link) under :active, then the pressed colour is present and (default motion) transform is scale(0.98) on buttons and chips and none on inline text links; under reduced motion transform is none and the pressed colour is still present."
+  - "Given a touch-emulated tap (chromium-phone, webkit-iphone), then no hover style persists after the tap and the pressed colour appears during the touch."
+  - "Given gated hover on Open/View, then the arrow span translates 2px within 200 ms and returns on leave; rapid hover in/out 5x ends at the latest state."
+  - "Given the rendered text of every button, then it equals the pre-change text (no copy change)."
+  - "Given axe in both schemes and widths, then no violation that is not in docs/axe-baseline.md."
+  - "Given the built page, then TouchActivation adds <= 0.3 KB gzip JS to `/` and renders no DOM."
+  - "Given Lighthouse control vs branch, then no metric worse beyond tolerance (cumulative JS allowance +0.5 KB vs control from m4 on, per scripts/perf/allowances.json)."
+  - "Given the spec, then the moment scores >= 45 with zero automatic fails; route `/` re-scored >= m3's score."
+
+steps:
+  - id: research
+    description: Inventory every interactive element and its current classes (page.tsx:24,50,63,67; GroupedToolSections.tsx:96-132,207-211).
+    agent: researcher
+  - id: test-spec
+    description: Write failing e2e for focus-first-frame, pressed state per class and scheme, touch no-sticky-hover, arrow nudge + interruption, unchanged button text, reduced motion.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Spec first, then utilities and class changes. Do not change copy or markup order.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Gate score with evidence; auditor probes; update DESIGN-BRIEF.md focus-ring line.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push; proof stills under docs/proof/m4/.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: Buttons (96-119), Site page/Source links (120-132), chips (204-215).
+    - path: src/app/page.tsx
+      purpose: Header nav (22-28), support links (45-55), footer links (62-71).
+    - path: DESIGN-BRIEF.md
+      purpose: Says the focus ring is inherited from Tailwind defaults (lines 36-37); update.
+
+files_to_modify:
+  - file: src/app/globals.css
+    change: motion-focus, motion-press utilities, gated hover rules, reduced-motion branch
+  - file: src/app/GroupedToolSections.tsx
+    change: classes on buttons/links/chips; aria-hidden arrow span
+  - file: src/app/page.tsx
+    change: classes on nav/support/footer links
+  - file: src/app/TouchActivation.tsx
+    change: new client component (passive touchstart listener)
+  - file: src/app/layout.tsx
+    change: mount TouchActivation once
+  - file: DESIGN-BRIEF.md
+    change: focus-ring line
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/specs/m4-interaction-pattern.md
+    change: new
+  - file: e2e/interaction.spec.ts
+    change: new
+
+design_decisions:
+  - decision: Pressed colour carries the phone feedback; scale is secondary.
+    rationale: 2% of a 40px button is under 1px per edge (grill r2 H10, U8).
+  - decision: Focus ring is instant.
+    rationale: Never delay focus (motion-director); one-frame assertion (grill r1 U1).
+
+cross_cutting:
+  - concern: documentation
+    action: "DESIGN-BRIEF.md focus line; spec."
+
+risks:
+  - severity: medium
+    description: Wrapping the arrow in a span changes the accessible name if not aria-hidden.
+    mitigation: aria-hidden span; e2e asserts the accessible name equals the current one.
+
+metric:
+  applies: true
+  name: route_excellence_score
+  direction: up
+  unit: points
+  baseline: 39
+  target: 42
+  window: story-integrate
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/specs/m4-interaction-pattern.md gate table"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/design-discussion.md
+    relevant_excerpt: |
+      §3.3: motion-focus instant ring; motion-press pressed colour + scale 0.98; gated hover; arrow nudge 2px.
+      §3.6: reduced motion keeps pressed and hover colours, removes scale and translate.

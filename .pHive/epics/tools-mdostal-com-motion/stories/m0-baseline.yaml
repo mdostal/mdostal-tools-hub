@@ -1,0 +1,52 @@
+id: m0-baseline
+epic: tools-mdostal-com-motion
+title: "Story 0: baseline screenshots, motion inventory, Lighthouse and gate score for every public route"
+status: done
+complexity: low
+methodology: tdd
+depends_on: []
+parallel_allowed: true
+parallel_rationale: read-only
+
+description: |
+  Captured during planning (2026-11-30) against production (main 5990144) from dragon.
+  Records the "before" for both epics: desktop 1440 and phone 400 full-page screenshots
+  (default and reduced motion, dark scheme), the motion inventory (libraries, transitions,
+  reduced-motion rules), Lighthouse 12.8.2 mobile and desktop (3-run medians for `/` and the
+  404 attempt, 1 run per proxied mount), and an excellence-gate score per hub route.
+  Results: .pHive/epics/tools-mdostal-com-motion/docs/baseline.md and docs/baseline/.
+
+acceptance_criteria:
+  - "Given production, when the baseline runs on dragon, then baseline.md lists every public route with its status code and owner (hub or proxied repo)."
+  - "Given `/`, then Lighthouse mobile and desktop medians of 3 (LCP, CLS, TBT, FCP, JS/CSS/image/font/total KB, LCP element) are recorded: mobile LCP 2002 ms, CLS 0, TBT 75 ms, JS 153.1 KB; desktop LCP 588 ms."
+  - "Given the 404, then the Lighthouse refusal (ERRORED_DOCUMENT_REQUEST) is recorded and the measuring method is handed to m2."
+  - "Given the motion inventory, then libraries (none), transitions (30 color/13 opacity at 150 ms, 12 transform at 300 ms) and reduced-motion rules (none) are recorded."
+  - "Given the gate, then `/` scores 36/60 and the 404 27/60 with per-category evidence, and no automatic fail is triggered."
+
+steps:
+  - id: measure
+    description: Ran docs/baseline/baseline.sh on dragon under /pantheon/scratch; summarised with docs/baseline/lh-summary.cjs.
+    agent: researcher
+  - id: record
+    description: Wrote baseline.md and copied four unique screenshots, the Lighthouse summary, the motion inventory and route statuses into docs/baseline/.
+    agent: technical-writer
+    depends_on: [measure]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline.md
+      purpose: The baseline record both epics compare against.
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline/baseline.sh
+      purpose: Exact script that ran; m1 promotes and parameterises it as scripts/perf/baseline.sh; m2 extends it.
+
+metric:
+  applies: false
+  justification: "Measurement story that produced the baseline itself; its numbers are the reference every later story's metric compares against."
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline.md
+    relevant_excerpt: |
+      The LCP element on `/` is a lazy-loaded tool screenshot on both form factors.
+      `/` is already "Good" in lab terms on mobile (LCP 2.0 s, CLS 0, TBT 75 ms).
+      Full-page captures miss lazy images below the fold (harness must wait for every img).

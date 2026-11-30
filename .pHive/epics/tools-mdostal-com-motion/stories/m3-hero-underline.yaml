@@ -1,0 +1,107 @@
+id: m3-hero-underline
+epic: tools-mdostal-com-motion
+title: "Hero moment: the hero accent's underline draws once (CSS only, any accent string, reduced-motion at rest)"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m2-proof-harness]
+
+description: |
+  Signature moment 1 (design §3.2). The accent span in the h1 (`siteConfig.heroAccent`, env-driven) gets a 0.08em
+  bar under each line fragment that draws left to right once on load: `background-image: linear-gradient(currentColor,
+  currentColor)`, `background-repeat: no-repeat`, `background-position: 0 100%`, `box-decoration-break: clone` (+ -webkit-),
+  `@keyframes motion-hero-draw` from `background-size: 0% 0.08em` to `100% 0.08em`, applied by a `motion-hero` @utility
+  that reads `--motion-duration-hero` (600ms), `--motion-ease-out`, `--motion-delay-hero` (120ms), fill-mode both.
+  Text never moves or fades. Works for any accent string: wrapped (each fragment draws at once), single line, or empty
+  (nothing draws). Reduced motion: `animation: none` and `background-size: 100% 0.08em` from frame 0. JS off: identical.
+  Stated choice (operator D2): the product screenshot is the LCP element in the first viewport on both widths, so it is
+  not animated on load; the hero motion is the headline's promise. Write docs/specs/m3-hero-underline.md (SITE_MOTION_SPEC
+  template from site-motion-excellence-director) before implementing.
+
+acceptance_criteria:
+  - "Given `/` at 1440 and 400 px, when the page loads, then the h1 bounding box at t=0 and at rest are identical (no layout shift) and the accent text is fully visible at t=0."
+  - "Given the default accent, at 400 px where it wraps, then a frame sequence (50 ms) shows both line fragments drawing simultaneously and both fully drawn by 720 ms."
+  - "Given the accent span's text replaced in the page (page.evaluate, then the animation restarted) with an empty string and with a 60-character string, then nothing draws for the empty one and every fragment draws for the long one. (site-config falls back to the default accent when the env var is empty, so the empty case is exercised in the DOM, not via env.)"
+  - "Given prefers-reduced-motion: reduce, then computed animation-name is none and background-size is 100% 0.08em at t=0."
+  - "Given JS disabled, then the draw still runs (CSS only)."
+  - "Given Lighthouse control vs branch, then LCP element unchanged and no metric worse beyond tolerance; JS bytes unchanged."
+  - "Given the SITE_MOTION_SPEC, then the moment scores >= 45 on the excellence gate with zero automatic fails, with desktop, phone and reduced-motion stills and the frame sequence as evidence; the route `/` is re-scored and is >= 36."
+
+steps:
+  - id: research
+    description: Confirm the h1 markup (src/app/page.tsx:32-33) and that heroAccent can be empty; check box-decoration-break support in Chromium and WebKit projects.
+    agent: researcher
+  - id: test-spec
+    description: Write failing e2e (geometry, frame sequence, reduced motion, JS off, empty/long accent fixtures) and a unit check that motion-hero reads only --motion-* vars.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Write the spec, add the motion-hero utility and keyframes in globals.css, add the class to the accent span. No copy change.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Score the gate with evidence; run the web-motion-auditor probes (keyboard, touch, reduced motion, interruption via reload mid-draw, resize, JS off, perf).
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push; attach proof stills under docs/proof/m3/ (<= 3 files, <= 300 KB each).
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/page.tsx
+      purpose: The h1 and accent span (lines 32-33).
+    - path: src/lib/site-config.ts
+      purpose: heroAccent comes from NEXT_PUBLIC_HERO_ACCENT; the moment must not assume its text.
+    - path: src/app/globals.css
+      purpose: Utility and keyframes location.
+
+files_to_modify:
+  - file: src/app/globals.css
+    change: motion-hero utility + keyframes + reduced-motion branch
+  - file: src/app/page.tsx
+    change: add class to the accent span only
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/specs/m3-hero-underline.md
+    change: new SITE_MOTION_SPEC
+  - file: e2e/hero.spec.ts
+    change: new
+
+code_examples:
+  - title: Current hero markup
+    file: src/app/page.tsx
+    snippet: |
+      <h1 className="max-w-2xl text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+        {siteConfig.heroHeadline} <span className="text-accent">{siteConfig.heroAccent}</span>
+      </h1>
+
+design_decisions:
+  - decision: background-size on an inline span with box-decoration-break clone.
+    rationale: Draws per line fragment, needs no reserved space, works for any string (grill r1 H5, P1). Paint-only property listed under D6.
+
+cross_cutting:
+  - concern: documentation
+    action: "Spec file; MOTION.md pattern entry is added at m8 if the moment passes."
+
+risks:
+  - severity: medium
+    description: box-decoration-break support differs by engine.
+    mitigation: Prefixed and unprefixed; WebKit project checks it; without clone the bar still draws under the first fragment only (acceptable degradation, recorded).
+
+metric:
+  applies: true
+  name: route_excellence_score
+  direction: up
+  unit: points (12 categories x 5)
+  baseline: 36
+  target: 39
+  window: story-integrate
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/specs/m3-hero-underline.md gate table"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: /Users/mdostal/.claude/skills/site-motion-excellence-director/references/site-motion-excellence-gate.md
+    relevant_excerpt: |
+      Automatic fails: no reduced-motion route; motion causes layout shift; page weaker with motion disabled; no visual proof inspected.

@@ -1,0 +1,113 @@
+id: m5-screenshot-peek
+epic: tools-mdostal-com-motion
+title: "Product-proof moment: the real tool screenshot peeks (top-anchored scale) on hover or keyboard focus; cards never move"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m4-interaction-pattern]
+
+description: |
+  Signature moment 2 (design §3.4). Replaces the decorative 1.03 zoom.
+  Trigger: card :hover inside @media (hover: hover) and (pointer: fine), or card :has(:focus-visible) (keyboard only;
+  a tap does not match :focus-visible, so touch never triggers it).
+  Effect: the screenshot (ToolPreview image) or, on placeholder cards, the icon scales 1 -> var(--motion-scale-peek)
+  (1.04), transform-origin 50% 0 (top of the real UI anchored, no uncovered strip), in duration-reveal ease-brand-out,
+  out duration-ui; card border -> accent. The card itself never moves (no lift). Badges never animate ("Live" keeps its
+  static dot, "Preview only" has none).
+  Variants: ToolCard with screenshot; ToolCard/FrameworkCard placeholder with icon (icon scales); placeholder without
+  icon ("Preview coming soon": border only); FrameworkCard sm:w-72 slot; family-only FrameworkCard (chips' focus
+  triggers via :has).
+  Phone: no peek (stated choice); the card is a still frame; phone motion on cards is m4's press feedback.
+  Reduced motion: border colour only, no scale.
+  Docs: reword the "Purely server-rendered static layout -- no ... animation" comment in GroupedToolSections.tsx
+  (lines 242-243) to "static layout, CSS-only state motion" (the .pHive/CONTEXT.md line is reworded in m7, once the
+  client components are final). Spec first: docs/specs/m5-screenshot-peek.md.
+
+acceptance_criteria:
+  - "Given gated hover on each card variant, then the image (or icon) transform reaches scale(1.04) with origin at the top within 320 ms, the card's bounding box is unchanged, and no background strip is visible (frame sequence 1440 px)."
+  - "Given keyboard Tab onto a card's first link, then the same peek occurs; given focus that comes from a mouse click or touch tap (pointer not hovering), then the focus does not trigger it."
+  - "Given the no-icon placeholder card, then only the border changes."
+  - "Given hover in/out 5x within 1 s, then the final state matches the last input and no transform remains after leave."
+  - "Given reduced motion, then the image transform is none while hovered and the border colour still changes."
+  - "Given failed media (route-abort /_next/image*), then each preview box keeps its size, text and links remain usable, and hover causes no error."
+  - "Given Lighthouse control vs branch, then the LCP element and LCP time are unchanged within tolerance."
+  - "Given the spec, then the moment scores >= 45 with zero automatic fails; route `/` re-scored >= m4's score."
+
+steps:
+  - id: research
+    description: Map the card variants and their DOM (GroupedToolSections.tsx:37-58, 139-161, 183-222); list the live data's current variants from the control page.
+    agent: researcher
+  - id: test-spec
+    description: Write failing e2e per variant (hover, keyboard, click/tap negative, interruption, reduced motion, failed media) using fixtures from the live tool set.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Spec, then classes on the card wrappers and ToolPreview; replace motion-zoom (m1) with motion-peek; update the GroupedToolSections comment (CONTEXT.md is m7).
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Gate score; auditor probes; confirm no badge animates and copy is unchanged.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push; proof stills under docs/proof/m5/.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: ToolPreview, ToolCard, FrameworkCard and the static-layout comment.
+    - path: .pHive/CONTEXT.md
+      purpose: 'Has the "deliberately static ... no animation" line (110-112); reworded in m7, not here.'
+
+files_to_modify:
+  - file: src/app/GroupedToolSections.tsx
+    change: replace m1's motion-zoom with motion-peek; comment reword
+  - file: src/app/globals.css
+    change: motion-peek utility with hover gate, :has(:focus-visible), reduced-motion branch
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/specs/m5-screenshot-peek.md
+    change: new
+  - file: e2e/peek.spec.ts
+    change: new
+
+code_examples:
+  - title: Current zoom to replace
+    file: src/app/GroupedToolSections.tsx
+    snippet: |
+      className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"  # pre-m1; after m1 this is `object-cover object-center motion-zoom`
+
+design_decisions:
+  - decision: Scale with top origin, not translate.
+    rationale: Translate uncovers a strip inside overflow-hidden (grill r1 H4).
+  - decision: No card lift, no badge animation.
+    rationale: Controls must not move; motion must not claim a preview is running (grill r1 V1, H4).
+
+cross_cutting:
+  - concern: documentation
+    action: "GroupedToolSections header comment reworded (CONTEXT.md line in m7)."
+  - concern: multi-zone-routing-safety
+    action: "Not applicable: no change to next.config.ts, tools.ts, sanity.ts or ToolEntry."
+
+risks:
+  - severity: low
+    description: :has() unsupported in an old browser.
+    mitigation: Keyboard peek is lost there; hover still works; focus ring (m4) is the real focus signal.
+
+metric:
+  applies: true
+  name: route_excellence_score
+  direction: up
+  unit: points
+  baseline: 42
+  target: 44
+  window: story-integrate
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/specs/m5-screenshot-peek.md gate table"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/design-discussion.md
+    relevant_excerpt: |
+      §3.4: trigger hover (gated) or :has(:focus-visible); scale 1.04 origin top; card never moves; badges static.

@@ -1,0 +1,73 @@
+id: s7-approval-sample
+epic: tools-mdostal-com-speed
+title: "APPROVAL SAMPLE (hard gate): preview + refreshed review page; production only after an explicit yes"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [s6-cls-inp-reprobe]
+
+description: |
+  Same shape as motion m8, refreshed after the speed changes: per motion moment the frame sequences (desktop + phone),
+  reduced-motion still and re-scored gate; the before/after table per route (production pair Story 0 | s0-prod, change
+  pair s0-control | after) incl. the 404 probe, lab INP and the 12-mount guard column; third-party list; dependencies
+  with bytes; the speed-results rows (fonts, images, JS, third parties, caching) each with its result even when "no
+  change"; the preview link (or dragon captures if D7 is declined). Published as an update to the same private Artifact
+  or a new one linked from it. Iterate on the preview until the operator says yes. Report back: PR link, merge SHA after
+  the operator merges, table, dependencies, proof paths, decisions. README gets a "Performance" section (how to run
+  scripts/perf). Cleanup after the yes: perf/control branch, /pantheon/scratch files, env pull files.
+
+acceptance_criteria:
+  - "Given the review page, then every brief sample item is present for every motion moment and the table covers every hub route."
+  - "Given the motion suite (m7) on the final branch, then it passes."
+  - "Given the operator has not said yes, then the PR stays open; no `vercel --prod` is ever run."
+  - "Given the yes, then the operator merges (or explicitly asks for it), the merge SHA is reported, and a closing production run is appended to the table as a record."
+
+steps:
+  - id: research
+    description: Gather numbers, proof and decisions.
+    agent: researcher
+  - id: test-spec
+    description: Checklist test over the page's data file (brief items x moments x routes).
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Update/publish the Artifact (load artifact-design first); README Performance section.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Line-by-line against the brief; nothing merged.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Post the link in the PR; wait for the operator.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/traceability.md
+      purpose: Brief-to-story map to close out.
+
+files_to_modify:
+  - file: README.md
+    change: Performance section
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/sample.md
+    change: new, Artifact link + data
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/traceability.md
+    change: speed rows status
+
+cross_cutting:
+  - concern: secrets-hygiene
+    action: "No bypass secret, env values or private hostnames on the page or in the PR."
+  - concern: documentation
+    action: "README Performance section."
+
+metric:
+  applies: false
+  justification: "Approval gate: the measurable outcomes are s2-s6's metrics; this story packages them for the operator's yes and has no number of its own."
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/stories/m8-approval-sample.yaml
+    relevant_excerpt: |
+      Review page shape, iteration on the preview, report back, cleanup.

@@ -1,0 +1,72 @@
+id: s1-fonts
+epic: tools-mdostal-com-speed
+title: "Fonts: verify subset, preload and swap; switch weights only if bytes and requests both drop"
+status: pending
+complexity: low
+methodology: tdd
+depends_on: [s0-rebaseline]
+
+description: |
+  Inter via next/font/google (src/app/layout.tsx:6-9): latin subset, variable file, display 'swap' and preload true by
+  default (verified in the 16.2.12 source), adjustFontFallback on. Page uses weights 400/500/600.
+  Decision rule: switch to static weights only if above-the-fold font bytes AND request count both drop; otherwise
+  record "no change, already optimal" with the numbers. The `→` glyph renders from a fallback font (baseline
+  observation); act only if it causes a measured swap shift.
+
+acceptance_criteria:
+  - "Given `/` on the branch target, then exactly one font preload link exists (or one per kept weight if the rule switched), and no request goes to a third-party font host."
+  - "Given 400 px with the font delayed 2 s (route delay), then CLS attributable to font swap is 0.000."
+  - "Given the decision, then docs/speed-results.md has a Fonts row with bytes and requests before/after and the decision."
+  - "Given the motion suite (m7) and Lighthouse vs s0-control, then all pass within tolerance."
+
+steps:
+  - id: research
+    description: Measure the woff2 bytes and alternatives (static 400/500/600).
+    agent: researcher
+  - id: test-spec
+    description: Write the failing e2e (preload count, host, swap CLS).
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Apply the rule; record the result.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Check numbers and motion suite.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/layout.tsx
+      purpose: next/font Inter configuration.
+
+files_to_modify:
+  - file: src/app/layout.tsx
+    change: only if the rule says switch
+  - file: e2e/fonts.spec.ts
+    change: new
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/speed-results.md
+    change: Fonts row
+
+metric:
+  applies: true
+  name: font_bytes_above_fold
+  direction: down
+  unit: KB transferred
+  baseline: 47.6
+  target: 47.6
+  window: story-integrate
+  source: {kind: manual, ref: "docs/speed-results.md Fonts row (Lighthouse Font KB, mobile median)"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-speed/docs/design-discussion.md
+    relevant_excerpt: |
+      s1: switch to static weights only if above-the-fold font bytes and request count both drop; otherwise "no change" is the recorded result.
