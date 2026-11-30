@@ -1,0 +1,14 @@
+/ 200 https://tools.mdostal.com/
+/does-not-exist-baseline/ 404 https://tools.mdostal.com/does-not-exist-baseline/
+/allergy-locator/ 200 https://tools.mdostal.com/allergy-locator/
+/auriga/ 200 https://tools.mdostal.com/auriga/
+/coin-finder/ 200 https://tools.mdostal.com/coin-finder/
+/framework/ 200 https://tools.mdostal.com/framework/
+/gigradar/ 200 https://tools.mdostal.com/gigradar/
+/heimdall/ 200 https://tools.mdostal.com/heimdall/
+/mapstack/ 200 https://tools.mdostal.com/mapstack/
+/minerva/ 200 https://tools.mdostal.com/minerva/
+/mnemosyne/ 200 https://tools.mdostal.com/mnemosyne/
+/portunus/ 200 https://tools.mdostal.com/portunus/
+/rolodex/ 200 https://tools.mdostal.com/rolodex/
+/study-tracker/ 200 https://tools.mdostal.com/study-tracker/

@@ -1,0 +1,147 @@
+id: m1-motion-tokens
+epic: tools-mdostal-com-motion
+title: Motion tokens (JSON source, CSS variables, Tailwind @theme aliases), unit harness and parity tests
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m0-baseline]
+
+description: |
+  Add the unit-test harness and the motion token system every later story uses.
+  - Scripts: `typecheck` (tsc --noEmit), `test` (vitest run). Dev deps: vitest and @tailwindcss/node pinned to 4.3.3 (already in the lockfile under @tailwindcss/postcss but not
+    hoisted by pnpm; the alias test imports its compile()) (0 browser bytes).
+  - `src/styles/motion-tokens.json`: the brand motion file (source of truth). Values (design §3.1):
+    duration fast 150ms, press 100ms, ui 200ms, reveal 320ms, hero 600ms; delay hero 120ms;
+    ease out cubic-bezier(0.22, 1, 0.36, 1), press cubic-bezier(0.2, 0, 0, 1);
+    scale press 0.98, peek 1.04; distance nudge 2px; stagger list 40ms (reserved, unused).
+  - `scripts/motion/sync-tokens.mjs`: writes a delimited block in `src/app/globals.css`:
+    `:root { --motion-* }` and `@theme inline` aliases `--transition-duration-{fast,press,ui,reveal,hero}`,
+    `--transition-delay-hero`, `--ease-brand-out`, `--ease-brand-press` (Tailwind 4.3.3 maps these to
+    `duration-*`, `delay-*`, `ease-*`; verified in its source). Keyframe animations never use those
+    utilities: they read `--motion-*` vars directly in `@utility` classes.
+  - Palette state colours in `globals.css` (not motion tokens): `--accent-hover`, `--accent-pressed`,
+    `--focus-ring` with light-scheme values (design §3.1). Defined here, first used in m4.
+  - `MOTION.md` at repo root from the CC0 template shape (thesis, runtime defaults for this repo: CSS
+    first, island only by spec; token table; rules; reduced-motion; QA; pattern registry section empty),
+    written generically so a fork keeps it (no deployment copy).
+  - Migrate today's un-tokened transitions so the scan is green on the code m1 leaves:
+    `transition-colors` -> a `motion-colors` @utility (transition-property color, background-color, border-color only;
+    Tailwind's transition-colors also fades outline-color, which would animate the focus ring), `transition-opacity` ->
+    `motion-opacity`, both on --motion-duration-fast and --motion-ease-out;
+    screenshot zoom `transition-transform duration-300 group-hover:scale-[1.03]` -> a `motion-zoom` @utility
+    (`transform: scale(1.03)` on .group:hover inside the hover gate, --motion-duration-reveal, --motion-ease-out), so no
+    Tailwind scale-* class remains (the scan bans them); m5 replaces motion-zoom with motion-peek. At rest nothing changes.
+
+acceptance_criteria:
+  - "Given motion-tokens.json, when sync-tokens runs, then globals.css contains exactly one generated block whose variables equal the JSON values, and running it twice is a no-op."
+  - "Given the parity test, when a token is added to or removed from either the JSON or the CSS block, then the test fails naming the token."
+  - "Given the source scan, when any file in src/ uses `transition`, `transition-all` or `transition-colors`, a Tailwind `scale-*`/`translate-*`/`rotate-*` class (they set the individual properties, not `transform`), a transition-property outside the allow-list, a numeric duration-N, an arbitrary ease-[...], an animation not reading --motion-* vars, or animates a property outside {transform, opacity, color, background-color, border-color, box-shadow, background-size}, then the test fails naming file:line."
+  - "Given globals.css compiled with Tailwind's compile().build(candidates) (@tailwindcss/node), then duration-fast/press/ui/reveal/hero, delay-hero, ease-brand-out and ease-brand-press each produce a rule reading the matching --motion-* value, and motion-colors/motion-opacity/motion-zoom resolve var(--motion-*)."
+  - "Given the contrast test, then black button text is >= 4.5:1 on --accent, --accent-hover and --accent-pressed, and --focus-ring is >= 3:1 against --background in both schemes."
+  - "Given `/` at 1440 and 400 px, dark and light, then still screenshots at rest are pixel-identical to the pre-change build (only timings changed). m2's harness does not exist yet: m1 uses scripts/perf/baseline.sh (promoted here with BASE_URL and SCHEMES) on dragon against `next start` builds of the base commit and the branch (build-time env per design §3.8)."
+  - "Given Lighthouse base vs branch on that same dragon target (design §7 tolerance), then no metric is worse beyond tolerance and CSS grows by < 2 KB."
+
+steps:
+  - id: research
+    description: Confirm `vercel env pull --environment=production` works read-only on dragon (needed for build-time env; if it fails, stop and ask the operator for the production NEXT_PUBLIC_* values via Portunus rather than guessing); confirm Tailwind 4.3.3 theme namespaces (--transition-duration, --transition-delay, --ease) in node_modules; read globals.css @theme block; list every transition class in src/.
+    agent: researcher
+  - id: test-spec
+    description: |
+      Write failing vitest tests first: tokens parity (both directions), generated-block idempotence,
+      source scan (rules in acceptance criteria), built-CSS alias check, contrast check (WCAG relative
+      luminance on the palette values parsed from globals.css). Do not read implementation code.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Add vitest + scripts, motion-tokens.json, sync script, generated block, palette state colours, MOTION.md, migrate the existing transitions. Do not modify the tests.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Check against acceptance criteria and design §3.1; confirm no copy changed and MOTION.md is fork-neutral; verify stills identical (run on dragon).
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit to feat/tools-mdostal-com-motion and push (preview build).
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  tech_stack: {next: "16.2.12", react: "19.2.4", tailwindcss: "4.3.3", typescript: "^5", pnpm: true}
+  key_files:
+    - path: src/app/globals.css
+      purpose: Palette tokens and the @theme inline block the generated motion block joins.
+    - path: src/app/GroupedToolSections.tsx
+      purpose: Holds all current transition classes (lines 45, 98, 105, 114, 141, 186, 209) to migrate.
+    - path: package.json
+      purpose: Add typecheck/test scripts and the vitest + @tailwindcss/node@4.3.3 dev dependencies.
+
+files_to_modify:
+  - file: src/styles/motion-tokens.json
+    change: new, token source of truth
+  - file: scripts/motion/sync-tokens.mjs
+    change: new, writes the generated block
+  - file: src/app/globals.css
+    change: generated motion block, state colour tokens
+  - file: src/app/GroupedToolSections.tsx
+    change: tokenised transition classes only
+  - file: MOTION.md
+    change: new
+  - file: README.md
+    change: add "Motion and tests" section (commands)
+  - file: scripts/perf/baseline.sh
+    change: promoted from docs/baseline/baseline.sh with BASE_URL and SCHEMES (dark, light) parameters; used for m1's gate
+  - file: package.json
+    change: scripts + vitest + @tailwindcss/node@4.3.3 (devDependencies)
+  - file: test/motion-tokens.test.ts
+    change: new tests
+
+code_examples:
+  - title: Current globals.css theme block to extend
+    file: src/app/globals.css
+    snippet: |
+      @theme inline {
+        --color-background: var(--background);
+        --color-accent: var(--accent);
+        --font-sans: var(--font-inter);
+      }
+
+design_decisions:
+  - decision: JSON is the brand motion file; CSS is generated from it.
+    rationale: One source; the parity test can fail on drift either way. Personal-site's brand system has no motion section (operator may upstream later).
+  - decision: Migrate existing transitions in m1.
+    rationale: The scan must be green on the code m1 leaves (grill r2 U9); visible change is timing/ease only.
+
+cross_cutting:
+  - concern: documentation
+    action: "MOTION.md new; README gets a Motion and tests section; project-profile.yaml test commands updated in m7."
+
+risks:
+  - severity: medium
+    description: Tailwind only emits utilities that a source file uses; the alias check could pass vacuously.
+    mitigation: The test builds the alias candidates explicitly with Tailwind's compile().build(), independent of source usage.
+  - severity: low
+    description: Generated block hand-edited later.
+    mitigation: Parity test fails on any manual drift.
+
+metric:
+  applies: true
+  name: untokened_transition_count
+  direction: down
+  unit: count of transition declarations in src/ not using a motion token
+  baseline: 7
+  target: 0
+  window: story-integrate
+  source: {kind: manual, ref: "test/motion-tokens.test.ts source scan output"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/design-discussion.md
+    relevant_excerpt: |
+      §3.1 token table is the only set of values any moment may use.
+      Keyframe animations read --motion-* vars in @utility classes (Tailwind duration-* sets transition-* only).
+  - path: /Users/mdostal/.claude/skills/motion-director/SKILL.md
+    relevant_excerpt: |
+      Reuse existing tokens. For occasional UI transitions, start at 150-250 ms with an ease-out curve.
+      Prefer transform and opacity, and name transition properties explicitly.

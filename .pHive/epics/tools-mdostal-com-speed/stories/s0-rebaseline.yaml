@@ -1,0 +1,89 @@
+id: s0-rebaseline
+epic: tools-mdostal-com-speed
+title: "Re-baseline after motion merges: s0-prod, s0-control, lab INP and 404 probes, third-party and bundle inventory, perf budget"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: []
+depends_on_epic: tools-mdostal-com-motion
+
+description: |
+  Starts only after the motion epic's PR is merged by the operator. Measure-only story; its "test first" is
+  `perf-budget.json` (expected values every later story must meet), written before the runs.
+  Runs (all on dragon, scripts/perf/ from motion m2; /pantheon only; cleanup):
+  - s0-prod: production https://tools.mdostal.com with Story 0's exact settings (Lighthouse 12.8.2, 3 runs mobile +
+    desktop for `/`, 1 run per proxied mount). Pairs with Story 0 and shows the motion epic's effect.
+  - s0-control: push a fresh `perf/control` branch at the post-motion `main` commit (motion's control was on the
+    pre-motion commit and is deleted after m8); preview if motion D7 is done, else a dragon `next build && next start`
+    with NEXT_PUBLIC_* supplied at build time from `vercel env pull --environment=production` under /pantheon/scratch
+    (deleted after). 3 runs for `/`; 12 mounts 1 run each.
+  - Lab INP probe (built here, reused in s6): Playwright Chromium, CDP CPU throttle 4x,
+    PerformanceObserver('event', {durationThreshold: 16}); interactions: Tab x10 through cards, tap a chip, tap Open
+    (target request held open by page.route so the page does not unload); value = worst event duration; median of 3.
+  - 404 probe (motion m2's probe-404.mjs) on the control.
+  - Third-party inventory: every request origin seen on `/` (expected: the site only; preview toolbar suppressed with
+    x-vercel-skip-toolbar: 1).
+  - Bundle: `next build` route table + `next experimental-analyze` (Turbopack; present in 16.2.12) chunk bytes.
+  - CrUX lookup for the origin (public API or the CrUX dashboard; record "no data" if none).
+  Output: docs/speed-baseline.md (both pairs), docs/perf-budget.json.
+
+acceptance_criteria:
+  - "Given perf-budget.json committed before the runs, then it lists per route and form factor the 'Good' thresholds (LCP <= 2500, CLS <= 0.1, TBT <= 200, lab INP <= 200) and the motion tolerance."
+  - "Given speed-baseline.md, then it shows Story 0 | s0-prod and s0-control columns for `/`, the 404 probe, lab INP for `/`, and the 12 mounts, with run counts and target kind stated."
+  - "Given the third-party inventory, then every origin is listed with bytes and blocking time (expected none besides the site)."
+  - "Given the bundle report, then each client chunk on `/` is listed with gzip bytes and @sanity/* appears in none."
+
+steps:
+  - id: research
+    description: Confirm motion merged, D7 status, dragon disk space, CrUX availability.
+    agent: researcher
+  - id: test-spec
+    description: Write perf-budget.json, scripts/perf/check-budget.mjs (fails on a breach) and the speed entries in scripts/perf/allowances.json before any run.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Build the INP probe; run all measurements; write speed-baseline.md.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Check same-target pairing and run counts; no secrets in outputs; cleanup done.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit to feat/tools-mdostal-com-speed and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline.md
+      purpose: Story 0 numbers (production, pre-motion).
+    - path: scripts/perf/
+      purpose: Runner, summariser, compare and 404 probe from motion m2.
+
+files_to_modify:
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/perf-budget.json
+    change: new
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/speed-baseline.md
+    change: new
+  - file: scripts/perf/probe-inp.mjs
+    change: new
+  - file: scripts/perf/check-budget.mjs
+    change: new, compares a summary against perf-budget.json (exit 1 naming the breach)
+  - file: scripts/perf/allowances.json
+    change: add entries s1-fonts .. s7-approval-sample, 0 KB JS/CSS against s0-control
+
+cross_cutting:
+  - concern: secrets-hygiene
+    action: "env pull file only under /pantheon/scratch, deleted; bypass secret via Portunus header only."
+
+metric:
+  applies: false
+  justification: "Measure-only story: it produces the before values and the budget that the s1-s6 metrics are verified against."
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-speed/docs/design-discussion.md
+    relevant_excerpt: |
+      §1 two same-target pairs: production (Story 0 | s0-prod) and change (s0-control | after).
+      §3 s0: lab INP probe built here; perf-budget.json written first.

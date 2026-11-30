@@ -1,0 +1,78 @@
+name: tools-mdostal-com-motion
+title: Premium, purposeful motion for tools.mdostal.com
+description: >
+  CSS-first motion system and four signature moments (hero underline, interaction pattern, screenshot peek,
+  opening confirm) with a designed reduced-motion path, a test and proof harness, and an operator approval
+  sample on a Vercel preview before anything reaches production. Target: 45+ on the site motion excellence
+  gate for `/` with zero automatic fails and no Lighthouse regression.
+target_codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+methodology: tdd
+version_bump: none
+sidecar_retention: committed
+
+git_flow:
+  base_branch: main
+  branch_strategy: per-epic
+  notes: >
+    Only `main` exists (git ls-remote, 2026-11-30); a push to main deploys production, branches get previews.
+    Epic branch feat/tools-mdostal-com-motion, one PR into main, left open until the operator approves the
+    sample (deviation from CONTEXT.md's "direct to main", recorded in design §5).
+
+planning_team:
+  matched_tags: [ui, performance, testing]
+  roster: [researcher, technical-writer, tpm]
+  per_tag_reasoning:
+    ui: "Motion on the landing page's hero, cards, buttons and links."
+    performance: "Every story is gated on Lighthouse no-regression."
+    testing: "The repo has no test suite; the epic adds unit, e2e, axe and perf harnesses."
+  confidence: matched
+  gate_decisions:
+    grill: "independent grill passes (separate model) until unresolved_count 0; records grill-record-r1..rN in docs/"
+  notes: "Planned orchestrator-local with independent grill subagents; no multica/workflow dispatch."
+
+docs:
+  research_brief: docs/research-brief.md
+  baseline: docs/baseline.md
+  design_discussion: docs/design-discussion.md
+  traceability: docs/traceability.md
+  grill_records: "docs/grill-record-r1.md .. docs/grill-record-r9.md; r9 converged with unresolved_count 0; docs/grill-record.md is the latest (r9)"
+
+operator_decisions: [D1 route scope, D2 hero, D3 client JS (TouchActivation, OpeningLink), D4 404, D5 PR granularity, D6 property list, D7 preview env + automation bypass, D8 Lighthouse tolerance, D9 per-story scoring, D10 light-scheme accent contrast]
+
+stories:
+  - id: m0-baseline
+    title: "Story 0: baseline (done during planning)"
+    complexity: low
+    depends_on: []
+  - id: m1-motion-tokens
+    title: Motion tokens, unit harness, parity tests, migrate existing transitions
+    complexity: medium
+    depends_on: [m0-baseline]
+  - id: m2-proof-harness
+    title: Playwright, axe baseline, frame capture, Lighthouse runner, 404 probe, measurement targets
+    complexity: high
+    depends_on: [m1-motion-tokens]
+  - id: m3-hero-underline
+    title: "Hero moment: accent underline draws once"
+    complexity: medium
+    depends_on: [m2-proof-harness]
+  - id: m4-interaction-pattern
+    title: "Interaction pattern: instant focus ring, press, gated hover, arrow nudge, iOS touch activation"
+    complexity: medium
+    depends_on: [m3-hero-underline]
+  - id: m5-screenshot-peek
+    title: "Product-proof moment: screenshot peek on hover or keyboard focus"
+    complexity: medium
+    depends_on: [m4-interaction-pattern]
+  - id: m6-opening-confirm
+    title: "Confirm state: opening acknowledgement on tool links"
+    complexity: medium
+    depends_on: [m5-screenshot-peek]
+  - id: m7-motion-e2e
+    title: Reduced-motion, keyboard, JS-off, failed-media, touch, interruption, resize suites; docs
+    complexity: medium
+    depends_on: [m6-opening-confirm]
+  - id: m8-approval-sample
+    title: "APPROVAL SAMPLE: preview + review page; production only after the operator's yes"
+    complexity: medium
+    depends_on: [m7-motion-e2e]

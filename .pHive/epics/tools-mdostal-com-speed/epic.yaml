@@ -1,0 +1,71 @@
+name: tools-mdostal-com-speed
+title: Core Web Vitals "Good" (lab) for tools.mdostal.com, guarded, with no motion regression
+description: >
+  Fonts, images, JS, third parties, redirects and caching, CLS and lab INP for the hub's routes, each area with a
+  written result; before/after per route in two same-target pairs; the motion suite re-run in every story;
+  an operator approval sample on a Vercel preview before production. Starts after tools-mdostal-com-motion merges.
+target_codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+methodology: tdd
+version_bump: none
+sidecar_retention: committed
+depends_on_epic: tools-mdostal-com-motion
+
+git_flow:
+  base_branch: main
+  branch_strategy: per-epic
+  notes: >
+    Epic branch feat/tools-mdostal-com-speed from post-motion main; one PR into main left open until the operator
+    approves the sample (merge = production).
+
+planning_team:
+  matched_tags: [performance, testing]
+  roster: [researcher, technical-writer, tpm]
+  per_tag_reasoning:
+    performance: "Core Web Vitals work across fonts, images, JS, caching."
+    testing: "Budget file, guard e2e, lab INP probe."
+  confidence: matched
+  gate_decisions:
+    grill: "independent grill passes until unresolved_count 0; records grill-record-r1..rN in docs/"
+
+docs:
+  research_brief: docs/research-brief.md
+  design_discussion: docs/design-discussion.md
+  baseline: ../tools-mdostal-com-motion/docs/baseline.md
+  traceability: ../tools-mdostal-com-motion/docs/traceability.md
+  grill_records: "docs/grill-record-r1.md .. docs/grill-record-r8.md; r8 converged with unresolved_count 0; docs/grill-record.md is the latest (r8)"
+
+operator_decisions: [S-D1 route scope + follow-up epics in portunus/rolodex/minerva/mapstack, S-D2 lab "Good" + Speed Insights, S-D3 security headers, S-D4 GROQ image dimensions, S-D5 AVIF]
+
+stories:
+  - id: s0-rebaseline
+    title: Re-baseline (s0-prod, s0-control), INP and 404 probes, inventories, perf budget
+    complexity: medium
+    depends_on: []
+  - id: s1-fonts
+    title: Fonts verified; switch only if bytes and requests drop
+    complexity: low
+    depends_on: [s0-rebaseline]
+  - id: s2-images
+    title: Per-slot sizes, no Sanity upscale, LCP hint rule, trimmed srcset, AVIF if measured better
+    complexity: high
+    depends_on: [s1-fonts]
+  - id: s3-js
+    title: Client boundaries, route splitting, dead dependencies (written results)
+    complexity: low
+    depends_on: [s2-images]
+  - id: s4-third-parties
+    title: Third-party inventory and same-origin guard
+    complexity: low
+    depends_on: [s3-js]
+  - id: s5-redirects-caching
+    title: Remove the 308 hop on tool links; proxy overhead and cache headers recorded
+    complexity: medium
+    depends_on: [s4-third-parties]
+  - id: s6-cls-inp-reprobe
+    title: CLS, lab INP, motion re-probe and re-score, before/after table
+    complexity: medium
+    depends_on: [s5-redirects-caching]
+  - id: s7-approval-sample
+    title: "APPROVAL SAMPLE: preview + refreshed review page; production only after the operator's yes"
+    complexity: medium
+    depends_on: [s6-cls-inp-reprobe]

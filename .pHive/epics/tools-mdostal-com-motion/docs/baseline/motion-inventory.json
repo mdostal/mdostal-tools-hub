@@ -1,0 +1,37 @@
+{
+ "home": {
+  "anims": [],
+  "transitions": {
+   "color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to 0.15s cubic-bezier(0.4, 0, 0.2, 1)": 30,
+   "transform, translate, scale, rotate 0.3s cubic-bezier(0.4, 0, 0.2, 1)": 12,
+   "opacity 0.15s cubic-bezier(0.4, 0, 0.2, 1)": 13
+  },
+  "scripts": [
+   "https://tools.mdostal.com/_next/static/chunks/3kzeapba-_6is.js",
+   "https://tools.mdostal.com/_next/static/chunks/1o1k2h4lzyh1d.js",
+   "https://tools.mdostal.com/_next/static/chunks/turbopack-0eyqzm85c4rjl.js",
+   "https://tools.mdostal.com/_next/static/chunks/1m0o0m1pwhyfn.js",
+   "https://tools.mdostal.com/_next/static/chunks/2v1ss4fbcfq2m.js",
+   "https://tools.mdostal.com/_next/static/chunks/0_ajyag5aiyom.js",
+   "https://tools.mdostal.com/_next/static/chunks/0cz1d0mv5g_q7.js",
+   "https://tools.mdostal.com/_next/static/chunks/1didoe85dtep8.js"
+  ],
+  "reducedMotionRules": [],
+  "viewTransition": true
+ },
+ "notfound": {
+  "anims": [],
+  "transitions": {},
+  "scripts": [
+   "https://tools.mdostal.com/_next/static/chunks/3kzeapba-_6is.js",
+   "https://tools.mdostal.com/_next/static/chunks/1o1k2h4lzyh1d.js",
+   "https://tools.mdostal.com/_next/static/chunks/turbopack-0eyqzm85c4rjl.js",
+   "https://tools.mdostal.com/_next/static/chunks/1m0o0m1pwhyfn.js",
+   "https://tools.mdostal.com/_next/static/chunks/2v1ss4fbcfq2m.js",
+   "https://tools.mdostal.com/_next/static/chunks/0cz1d0mv5g_q7.js",
+   "https://tools.mdostal.com/_next/static/chunks/1didoe85dtep8.js"
+  ],
+  "reducedMotionRules": [],
+  "viewTransition": true
+ }
+}

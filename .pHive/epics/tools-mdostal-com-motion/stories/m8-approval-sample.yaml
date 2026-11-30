@@ -1,0 +1,95 @@
+id: m8-approval-sample
+epic: tools-mdostal-com-motion
+title: "APPROVAL SAMPLE (hard gate): preview + one review page for the operator; production only after an explicit yes"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m7-motion-e2e]
+
+description: |
+  Hard gate before production (design §3.8). Nothing merges to `main` (= production) without the operator's yes.
+  - Target: the epic branch's Vercel preview (needs D7: Preview env vars + automation bypass). If D7 is declined, the
+    sample is built from dragon `next start` captures and states that no live preview link exists.
+  - Review page: one private claude.ai Artifact. Per signature moment (m3 hero, m4 interaction pattern, m5 screenshot
+    peek, m6 confirm): frame sequence or short video at 1440 and 400 px, the reduced-motion version, the moment's gate
+    score with per-category evidence; plus the route `/` score (must be >= 45, D9), Lighthouse control vs branch for `/`
+    and 404 (probe), proxied mounts per design §3.8, new dependencies with browser bytes (dev deps: 0; island: measured),
+    the axe result vs baseline, the auditor table, and the open operator decisions.
+  - Iterate on the preview (new commits on the branch) until the operator says yes. The approval is recorded in the PR.
+  - Report back (brief): PR link, merge SHA (after the operator merges), per-route scores, Lighthouse before/after,
+    dependencies with bundle cost, proof paths (docs/proof/*, the Artifact), decisions. Update docs/traceability.md.
+  - Pass 5: add each passing moment to MOTION.md's pattern registry (tokens, reduced-motion behaviour, spec link).
+  - Cleanup after the yes: delete branch perf/control (and its preview), /pantheon/scratch/tools-mdostal-* working
+    files, any env pull files.
+
+acceptance_criteria:
+  - "Given the review page, then every brief item for the sample is present for every moment (desktop and phone sequence, reduced motion, gate score, Lighthouse before/after)."
+  - "Given the route score, then `/` scores >= 45 with zero automatic fails and evidence for every category."
+  - "Given Lighthouse control vs branch, then no metric is worse beyond the D8 tolerance on `/`, and the 404 probe is unchanged."
+  - "Given the operator has not said yes, then the PR stays open and unmerged; no `vercel --prod` is ever run."
+  - "Given the operator's yes, then the operator merges (or explicitly asks for the merge), the merge SHA is reported, and cleanup is done."
+
+steps:
+  - id: research
+    description: Gather all proof, scores and numbers; confirm D-decisions answered so far.
+    agent: researcher
+  - id: test-spec
+    description: Write the sample checklist (brief items x moments) as a failing checklist test over the Artifact's source data file.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Build and publish the Artifact (load the artifact-design skill first), MOTION.md registry entries, traceability update.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Check the page against the brief line by line; confirm nothing is merged.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Post the Artifact link in the PR; wait for the operator.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-motion/docs/traceability.md
+      purpose: Brief-to-story map to keep current.
+    - path: MOTION.md
+      purpose: Pattern registry (Pass 5).
+
+files_to_modify:
+  - file: MOTION.md
+    change: pattern registry entries
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/traceability.md
+    change: status per row
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/sample.md
+    change: new, Artifact link + data
+
+cross_cutting:
+  - concern: secrets-hygiene
+    action: "The Artifact and PR contain no bypass secret, env values or private hostnames."
+
+risks:
+  - severity: high
+    description: Merging the PR deploys production.
+    mitigation: Only the operator merges; the story ends at the posted sample.
+
+metric:
+  applies: true
+  name: route_excellence_score
+  direction: up
+  unit: points
+  baseline: 36
+  target: 45
+  window: epic
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/sample.md"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: /private/tmp (operator brief, not in repo)
+    relevant_excerpt: |
+      APPROVAL SAMPLE: deploy a Vercel PREVIEW (never production) and publish one review page. For each signature moment:
+      a short video or frame sequence (desktop and phone), the reduced-motion version, the gate score, and Lighthouse
+      before/after. Ship to production only after the operator says yes; keep iterating on the preview until then.

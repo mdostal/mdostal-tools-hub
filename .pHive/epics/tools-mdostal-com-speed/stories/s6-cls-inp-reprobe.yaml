@@ -1,0 +1,71 @@
+id: s6-cls-inp-reprobe
+epic: tools-mdostal-com-speed
+title: "CLS and lab INP check, motion re-probe and re-score, before/after table per route"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [s5-redirects-caching]
+
+description: |
+  - CLS at 400 px with the font delayed 2 s and images delayed 1 s: target 0.000 from late content/fonts.
+  - Lab INP proxy (probe from s0): Chromium, CDP 4x CPU, Tab x10, tap a chip, tap Open (navigation held open);
+    worst event duration, median of 3; pass <= 200 ms.
+  - Motion: rerun the full motion suite (m7) and probes; re-capture each motion moment (desktop + phone sequences,
+    reduced motion) and re-score each moment and the route; must stay >= 45.
+  - Table per route, two same-target pairs: production (Story 0 | s0-prod) and change (s0-control | after) for LCP,
+    CLS, TBT, FCP, JS/CSS/image/total KB, perf score (mobile and desktop), lab INP for `/`, the 404 probe, the 12 mounts
+    as a guard column. Test first: perf-budget.json from s0 is the assertion; the check script fails on a breach.
+
+acceptance_criteria:
+  - "Given the change pair, then `/` meets 'Good' on mobile (LCP <= 2500, CLS <= 0.1, TBT <= 200, lab INP <= 200) and no metric is worse than s0-control beyond tolerance."
+  - "Given the 404 probe, then no worse than s0-control."
+  - "Given the motion re-scores, then every moment and the route stay >= 45 with zero automatic fails."
+  - "Given docs/speed-results.md, then the full table and per-story deltas (expected vs measured) are present."
+
+steps:
+  - id: research
+    description: Collect per-story numbers; confirm targets unchanged.
+    agent: researcher
+  - id: test-spec
+    description: Run the budget check against the final summary first (expect it to show any breach).
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Fix any breach in scope; write the table; re-capture motion proof.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Verify pairs are same-target; re-scores have evidence.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: .pHive/epics/tools-mdostal-com-speed/docs/perf-budget.json
+      purpose: The assertion this story checks.
+
+files_to_modify:
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/speed-results.md
+    change: final table
+
+metric:
+  applies: true
+  name: lab_inp_home
+  direction: down
+  unit: ms (worst event duration, median of 3, 4x CPU)
+  baseline: "s0-control value"
+  target: "<= 200"
+  window: story-integrate
+  source: {kind: manual, ref: "docs/speed-results.md"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-speed/docs/design-discussion.md
+    relevant_excerpt: |
+      s6: CLS at 400 px; lab INP proxy <= 200 ms; motion suite and re-score; two-pair table.

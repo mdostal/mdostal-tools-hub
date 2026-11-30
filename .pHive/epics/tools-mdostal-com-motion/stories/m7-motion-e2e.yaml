@@ -1,0 +1,106 @@
+id: m7-motion-e2e
+epic: tools-mdostal-com-motion
+title: "Motion test suite: reduced-motion e2e, keyboard/focus e2e, JS-off, failed media, touch, interruption, resize; docs"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [m6-opening-confirm]
+
+description: |
+  Story n+1 of the brief (design §3.7), consolidating the per-moment tests into the suite the speed epic re-runs.
+  - Reduced motion (reducedMotion: 'reduce'): every heading, card, badge, button and link present and visible;
+    the per-moment table in design §3.6 asserted on computed styles (animation-name, transform + scale + translate at rest and while
+    hovered/active, pressed colours present).
+  - Keyboard (DOM order, no markup reorder): header nav -> per ToolCard: primary, Site page (if any), Source; per
+    FrameworkCard: chips, then primary, Site page, Source; family-only FrameworkCard: chips only -> support links ->
+    footer links. Ring visible in the first frame after each Tab; Enter on a primary link starts navigation (held by
+    page.route).
+  - JS disabled (javaScriptEnabled: false): all cards and links render and work; hero draws; press feedback present.
+  - Failed media (route-abort /_next/image*): boxes keep size, text and links usable, no console error.
+  - Touch (chromium-phone, webkit-iphone): no peek after tap, no sticky hover.
+  - Interruption: hover in/out 5x mid-transition and rapid focus changes end in the latest state.
+  - Resize 1440 -> 400 -> 1440 mid-hover: no stale transform.
+  - axe in both schemes and widths: no violation outside docs/axe-baseline.md.
+  - Auditor report: docs/motion-audit.md, one row per probe with severity, repro, file:line, fix, evidence.
+  - Docs: .pHive/CONTEXT.md "deliberately static" line (static layout, CSS-only state motion, client code limited to
+    TouchActivation and OpeningLink as kept by D3), the "No test suite exists" line and the branch convention line ("PR + preview for anything that
+    needs operator approval"); .pHive/project-profile.yaml test commands and test_absence; README test commands final.
+
+acceptance_criteria:
+  - "Given `pnpm e2e` on dragon (all three projects), then every suite above passes against the branch target."
+  - "Given a deliberately injected regression in a fixture (a transform left on under reduced motion; a 150 ms outline transition), then the suite fails naming the element."
+  - "Given docs/motion-audit.md, then every web-motion-auditor probe has a row with evidence path and no open finding above low severity."
+  - "Given the docs, then CONTEXT.md, project-profile.yaml and README describe the test suite and the branch/preview convention."
+  - "Given Lighthouse control vs branch, then no metric worse beyond tolerance (tests add no browser bytes)."
+
+steps:
+  - id: research
+    description: Collect the per-moment specs (m3-m6) and their e2e; find gaps against the brief's probe list.
+    agent: researcher
+  - id: test-spec
+    description: Write the consolidated failing specs and the injected-regression fixtures first.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Fix any product gap the suite exposes (motion code only); write motion-audit.md and the doc updates. Do not modify the tests.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Re-run on dragon; check the audit table; confirm no copy change.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: DOM order of chips vs. buttons in FrameworkCard (chips 204-215 before OpenAndSourceLinks 218).
+    - path: .pHive/CONTEXT.md
+      purpose: Conventions to update (test suite, branch policy).
+
+files_to_modify:
+  - file: e2e/reduced-motion.spec.ts
+    change: new
+  - file: e2e/keyboard.spec.ts
+    change: new
+  - file: e2e/resilience.spec.ts
+    change: new (JS off, failed media, touch, interruption, resize)
+  - file: .pHive/epics/tools-mdostal-com-motion/docs/motion-audit.md
+    change: new
+  - file: .pHive/CONTEXT.md
+    change: conventions
+  - file: .pHive/project-profile.yaml
+    change: test commands
+  - file: README.md
+    change: final test commands
+
+cross_cutting:
+  - concern: documentation
+    action: "CONTEXT.md, project-profile.yaml, README as listed."
+
+risks:
+  - severity: low
+    description: Flaky timing assertions on a loaded box.
+    mitigation: Assert end states and computed styles, use frame sequences only as evidence; retries 0 so flakes are visible and fixed.
+
+metric:
+  applies: true
+  name: motion_probe_pass_rate
+  direction: up
+  unit: fraction of web-motion-auditor probes passing with evidence
+  baseline: 0
+  target: 1
+  window: story-integrate
+  source: {kind: manual, ref: ".pHive/epics/tools-mdostal-com-motion/docs/motion-audit.md"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: /Users/mdostal/.claude/skills/web-motion-auditor/SKILL.md
+    relevant_excerpt: |
+      Probes: keyboard, touch, reduced motion, interruption, navigation and resize, failure (JS off; failed media), performance.
+      Report severity, reproduction steps, file/line, fix, and verification evidence for each finding.

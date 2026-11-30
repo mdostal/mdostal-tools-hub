@@ -1,0 +1,97 @@
+id: s5-redirects-caching
+epic: tools-mdostal-com-speed
+title: "Remove the 308 hop on every tool link (render-time trailing slash); proxy overhead and cache headers recorded"
+status: pending
+complexity: medium
+methodology: tdd
+depends_on: [s4-third-parties]
+
+description: |
+  (a) `src/lib/href.ts` normaliseToolHref(href): only root-relative paths ("/x", not "//x") get a trailing slash, and
+      only when the last segment has no dot and the path does not start with "/.well-known/" (mirrors when Next's
+      trailingSlash itself redirects); ?query and #hash preserved; absolute URLs (same-origin or not), protocol-relative
+      and target=_blank links untouched. Applied at render time to Open/View hrefs (`/${tool.mount}`) and component chip
+      hrefs (Sanity data, e.g. "/portunus", "/framework/components/video-tour"); Sanity content is not edited.
+      Today each such click answers 308 to the slash form first (verified live); the slash form is the 308 target, so the
+      final URL and the pages-tier relative-asset fix (next.config.ts:25-53) are unchanged. OpeningLink (motion m6)
+      receives the normalised href.
+  (b) Proxy overhead: for pages-tier mounts, TTFB through the hub vs the GitHub Pages origin (3 runs), recorded; no
+      change planned unless the hub adds a measurable cost. Needs a Vercel target; if motion D7 is declined, measured on
+      production after the operator merges and recorded only.
+  (c) Image caching: Sanity-sourced /_next/image responses already carry max-age=2592000; only fallback PNGs are
+      max-age=0. Expected result "no change", recorded with header evidence. HTML stays ISR 300 s.
+  Docs: OpenAndSourceLinks comment (GroupedToolSections.tsx:77-91), .pHive/CONTEXT.md link-shape lines (40, 44), the
+  trailingSlash comment in next.config.ts (mention the render-time normalisation).
+
+acceptance_criteria:
+  - "Given unit cases ('/portunus', '/framework/components/video-tour', '/a/b.json', '/.well-known/x', '/x?q=1#h', 'https://tools.mdostal.com/x', '//cdn/x', '/x/'), then outputs match the rule."
+  - "Given `/` on the branch target, when every same-origin link is requested, then none answers 3xx."
+  - "Given the 12 mounts, then each slash URL answers 200 on the branch target and pages-tier assets (e.g. /portunus/ hero image) load 200."
+  - "Given docs/speed-results.md, then the Caching row records (b) and (c) with evidence."
+  - "Given the motion suite, then green (href/redirect assertions may be updated, listed in the PR); Lighthouse vs s0-control within tolerance; mounts compared control vs branch (1 run, 3 if a difference exceeds tolerance)."
+
+steps:
+  - id: research
+    description: Read Next 16.2.12's trailingSlash redirect pattern to mirror it exactly; list every same-origin href on `/`.
+    agent: researcher
+  - id: test-spec
+    description: Write failing unit tests for href.ts and the zero-redirect + 12-mount e2e.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Implement href.ts, apply it, update the docs/comments, record (b) and (c).
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Multi-zone checklist; motion suite.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/GroupedToolSections.tsx
+      purpose: Open/View hrefs (97, 104) and chip hrefs (208).
+    - path: next.config.ts
+      purpose: trailingSlash true and both rewrite tiers.
+
+files_to_modify:
+  - file: src/lib/href.ts
+    change: new
+  - file: src/app/GroupedToolSections.tsx
+    change: use normaliseToolHref; comment
+  - file: next.config.ts
+    change: comment only
+  - file: .pHive/CONTEXT.md
+    change: link shape lines
+  - file: test/href.test.ts
+    change: new
+  - file: e2e/redirects.spec.ts
+    change: new
+
+cross_cutting:
+  - concern: multi-zone-routing-safety
+    action: "No rewrite or ToolEntry change; all 12 mounts re-verified on the branch target."
+  - concern: documentation
+    action: "Comments and CONTEXT.md as listed."
+
+metric:
+  applies: true
+  name: redirects_per_tool_click
+  direction: down
+  unit: count of 3xx responses before the tool document
+  baseline: 1
+  target: 0
+  window: story-integrate
+  source: {kind: manual, ref: "e2e/redirects.spec.ts"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: next.config.ts
+    relevant_excerpt: |
+      trailingSlash: true  // makes Next's canonical redirect send /portunus -> /portunus/ so relative assets resolve.

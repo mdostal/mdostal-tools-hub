@@ -1,0 +1,70 @@
+id: s4-third-parties
+epic: tools-mdostal-com-speed
+title: "Third-party scripts: inventory with cost (expected none) and a same-origin guard e2e"
+status: pending
+complexity: low
+methodology: tdd
+depends_on: [s3-js]
+
+description: |
+  Story 0 found 8 same-origin chunks and no third party. Produce the brief's list (each origin, bytes, blocking time;
+  expected: none) and add a guard e2e: the browser requests nothing outside the site's own origin on `/` and the 404.
+  cdn.sanity.io is fetched server-side by /_next/image and never by the browser. On previews the Vercel toolbar is
+  suppressed with x-vercel-skip-toolbar: 1; if it still injects, vercel.live is allow-listed on preview hosts only and
+  listed as "preview-only, not in production".
+
+acceptance_criteria:
+  - "Given `/` and the 404 on the branch target, then every browser request's origin is the site's own (preview toolbar exception documented)."
+  - "Given docs/speed-results.md, then the Third parties row lists each origin with bytes and blocking time, or 'none'."
+  - "Given a test fixture page that loads an external script, then the guard fails naming the origin."
+  - "Given the motion suite (m7) and Lighthouse vs s0-control, then all pass within tolerance."
+
+steps:
+  - id: research
+    description: Re-list request origins on both targets.
+    agent: researcher
+  - id: test-spec
+    description: Write the failing guard e2e with the fixture.
+    agent: tester
+    depends_on: [research]
+  - id: implement
+    description: Add the guard; write the row.
+    agent: developer
+    depends_on: [test-spec]
+  - id: review
+    description: Confirm the exception is preview-only.
+    agent: reviewer
+    depends_on: [implement]
+  - id: integrate
+    description: Commit and push.
+    agent: developer
+    depends_on: [review]
+
+context:
+  codebase: /Users/mdostal/Documents/work/personal/mdostal-tools-hub
+  key_files:
+    - path: src/app/layout.tsx
+      purpose: Where any future third-party tag would appear.
+
+files_to_modify:
+  - file: e2e/third-party.spec.ts
+    change: new
+  - file: .pHive/epics/tools-mdostal-com-speed/docs/speed-results.md
+    change: Third parties row
+
+metric:
+  applies: true
+  name: third_party_origins_home
+  direction: down
+  unit: count of non-site origins requested by the browser on `/`
+  baseline: 0
+  target: 0
+  window: story-integrate
+  source: {kind: manual, ref: "e2e/third-party.spec.ts output"}
+  verify_at: review
+  owner: reviewer
+
+references:
+  - path: .pHive/epics/tools-mdostal-com-motion/docs/baseline.md
+    relevant_excerpt: |
+      Scripts: 8 same-origin Next chunks, no third party.
