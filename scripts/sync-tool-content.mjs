@@ -151,7 +151,7 @@ const report = md.join("\n");
 console.log(report);
 if (OUT) {
   fs.writeFileSync(OUT, report + "\n");
-  fs.writeFileSync(OUT.replace(/\.md$/, "") + ".json", JSON.stringify(plan.map(({ entry, ...p }) => p), null, 2) + "\n");
+  fs.writeFileSync(OUT.replace(/\.md$/, "") + ".json", JSON.stringify(plan.map((p) => ({ ...p, entry: undefined })), null, 2) + "\n");
 }
 
 // ---------- write (drafts only) ----------
