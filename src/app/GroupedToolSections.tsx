@@ -1,246 +1,113 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { ToolEntry } from "@/lib/tools";
+import ToolLogo from "@/components/ToolLogo";
+import StatusBadge from "@/components/StatusBadge";
 
-/** Badge over the screenshot's top-left corner (LiveBadge mirrors this on
- *  the right) -- only rendered when the tool has an icon field set; cards
- *  without one keep today's layout unchanged. */
-function IconBadge({ tool }: { tool: ToolEntry }) {
-  if (!tool.icon) return null;
+export const toolPageHref = (tool: ToolEntry) => `/t/${tool.mount}/`;
+
+/** The card's one-line pitch: the tagline when there is one, else the description. */
+const pitch = (tool: ToolEntry) => tool.tagline || tool.description;
+
+function SourceLink({ tool }: { tool: ToolEntry }) {
+  if (!tool.repoUrl) return null;
   return (
-    <span className="absolute left-3 top-3 flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border border-white/10 bg-black/70 backdrop-blur-sm">
-      <Image src={tool.icon} alt="" width={36} height={36} className="h-full w-full object-cover" />
-    </span>
+    <a
+      href={tool.repoUrl}
+      aria-label={`${tool.label} source on GitHub`}
+      className="card-raise inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted transition-colors hover:text-foreground"
+    >
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="currentColor">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+      </svg>
+      Source
+    </a>
   );
 }
 
-/** Small inline mark next to the tool's name -- same gate as IconBadge. */
-function IconInline({ tool }: { tool: ToolEntry }) {
-  if (!tool.icon) return null;
+/** Large card for a live app: real screenshot, name, pitch, and two actions --
+ *  open the app (proxied /<mount>/) or read its page (the whole card). */
+function LiveCard({ tool }: { tool: ToolEntry }) {
   return (
-    <Image
-      src={tool.icon}
-      alt=""
-      width={20}
-      height={20}
-      className="h-5 w-5 shrink-0 rounded-md object-cover"
-    />
-  );
-}
-
-/** The screenshot/preview area shared by ToolCard and FrameworkCard.
- *  Renders the real screenshot when one exists; otherwise a graceful
- *  icon-on-gradient placeholder instead of an empty <Image src=""> (which
- *  Next.js renders as literally nothing -- confirmed live on every
- *  Pantheon-family card, none of which have a screenshot uploaded to
- *  Sanity yet). Always fills its parent's aspect-ratio box; parent is
- *  responsible for that sizing (see callers). */
-function ToolPreview({ tool, alt }: { tool: ToolEntry; alt: string }) {
-  if (tool.screenshot) {
-    return (
-      <Image
-        src={tool.screenshot}
-        alt={alt}
-        fill
-        sizes="(min-width: 640px) 50vw, 100vw"
-        className="object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
-      />
-    );
-  }
-  return (
-    <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-surface to-background">
-      {tool.icon ? (
-        <Image src={tool.icon} alt="" width={64} height={64} className="h-16 w-16 rounded-2xl object-cover opacity-90" />
-      ) : (
-        <span className="text-sm font-medium text-muted">Preview coming soon</span>
-      )}
-    </div>
-  );
-}
-
-function LiveBadge({ live }: { live: boolean }) {
-  return live ? (
-    <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-      <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden />
-      Live
-    </span>
-  ) : (
-    <span className="absolute right-3 top-3 rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-      Preview only
-    </span>
-  );
-}
-
-/** Every tool gets up to three links, in this order: a primary "get to the
- *  thing" button, then the tool's own GitHub Pages site if it has one
- *  (tool.pagesUrl), then the source repo, always.
- *
- *  The primary button is a three-state check, in priority order:
- *   1. tool.live -- "Open →" to /<mount>, proxied to the tool's own Vercel
- *      deployment via next.config.ts's live-tier rewrite. Unchanged by the
- *      pagesUrl-fallback tier below.
- *   2. !tool.live && tool.pagesUrl -- "View →" to /<mount>, proxied instead
- *      to the tool's real GitHub Pages site via next.config.ts's second
- *      rewrite tier (see that file's own comment + design-discussion.md §3
- *      part A). Not deployed as this hub's own app, but there IS something
- *      real to click through to, so it gets the same primary bg-accent
- *      button as "Open →" -- just different copy so it doesn't overclaim
- *      "live". The "Preview only" badge (LiveBadge) still renders alongside
- *      it regardless -- that badge is about deployment status, this button
- *      is about whether there's anywhere to click through to.
- *   3. neither -- "Download latest release ↓", the true fallback for a tool
- *      with nowhere live to send a visitor at all. */
-function OpenAndSourceLinks({ tool }: { tool: ToolEntry }) {
-  return (
-    <div className="flex flex-wrap items-center gap-4">
-      {tool.live ? (
-        <a
-          href={`/${tool.mount}`}
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
-        >
-          Open →
-        </a>
-      ) : tool.pagesUrl ? (
-        <a
-          href={`/${tool.mount}`}
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
-        >
-          View →
-        </a>
-      ) : (
-        <a
-          href={`${tool.repoUrl}/releases/latest`}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-10 items-center justify-center rounded-lg bg-accent px-4 text-sm font-semibold text-black transition-opacity hover:opacity-90"
-          title="Not deployed anywhere right now -- grab the newest GitHub release instead"
-        >
-          Download latest release ↓
-        </a>
-      )}
-      {tool.pagesUrl && (
-        <a
-          href={tool.pagesUrl}
-          className="text-sm text-muted hover:text-foreground"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Site page
-        </a>
-      )}
-      <a href={tool.repoUrl} className="text-sm text-muted hover:text-foreground" target="_blank" rel="noreferrer">
-        Source
-      </a>
-    </div>
-  );
-}
-
-/** Standard single-purpose-tool card — unchanged from before this file's
- *  featured-framework-card addition. */
-function ToolCard({ tool }: { tool: ToolEntry }) {
-  return (
-    <div className="group flex flex-col justify-between gap-6 overflow-hidden rounded-xl border border-border bg-surface transition-colors hover:border-accent/50">
-      <div>
-        <div className="relative aspect-video w-full overflow-hidden border-b border-border bg-background">
-          <ToolPreview tool={tool} alt={`Real ${tool.label} map output`} />
-          <IconBadge tool={tool} />
-          <LiveBadge live={tool.live} />
-        </div>
-        <div className="px-6 pt-5">
-          <div className="flex items-center gap-2">
-            <IconInline tool={tool} />
-            <h2 className="text-lg font-semibold text-foreground">{tool.label}</h2>
+    <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-card)] transition-[border-color,transform] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong motion-safe:hover:-translate-y-0.5">
+      <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-border bg-surface-2">
+        {tool.screenshot ? (
+          <Image
+            src={tool.screenshot}
+            alt=""
+            fill
+            sizes="(min-width: 1024px) 560px, (min-width: 640px) 50vw, 100vw"
+            className="object-cover object-top transition-transform duration-[var(--dur-slow)] ease-[var(--ease-out)] motion-safe:group-hover:scale-[1.02] dark:brightness-[0.92]"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <ToolLogo tool={tool} size={64} />
           </div>
-          <p className="mt-1.5 text-sm text-muted">{tool.description}</p>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex items-center gap-3">
+          <ToolLogo tool={tool} size={32} />
+          <h3 className="text-lg font-semibold tracking-tight text-foreground">
+            <Link href={toolPageHref(tool)} className="card-link rounded-sm">
+              {tool.label}
+            </Link>
+          </h3>
+          <StatusBadge tool={tool} className="ml-auto" />
+        </div>
+        <p className="text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">{pitch(tool)}</p>
+        <div className="mt-auto flex items-center gap-2 pt-1">
+          <a
+            href={`/${tool.mount}/`}
+            aria-label={`Open ${tool.label}`}
+            className="card-raise inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-on-accent transition-[filter,transform] duration-[var(--dur-fast)] hover:brightness-110 active:scale-[0.98]"
+          >
+            Open app <span aria-hidden>↗</span>
+          </a>
+          <SourceLink tool={tool} />
         </div>
       </div>
-      <div className="px-6 pb-6">
-        <OpenAndSourceLinks tool={tool} />
-      </div>
-    </div>
+    </article>
   );
 }
 
-/** Featured, full-width card for a multi-component framework (currently
- *  drone-hub, plus family-only umbrellas like Pantheon) — the same
- *  screenshot/title/description as <ToolCard>, plus a row of real
- *  component chips (each a working link through this hub's own multi-zone
- *  rewrite to that component's live demo, or to another top-level tool's
- *  own mount for a family umbrella), so a visitor sees "N real, working
- *  things in here," not just one generic tool description like every
- *  other card. Rendered instead of <ToolCard> whenever `tool.components`
- *  is set — see lib/tools.ts's own field comment.
- *
- *  "Family-only" tools (e.g. Pantheon): a components-bearing entry with no
- *  deployed identity of its own -- `!tool.live && !tool.pagesUrl &&
- *  !tool.originUrl`. There's nothing for OpenAndSourceLinks to meaningfully
- *  point at (its fallback branch would build a broken/misleading "Download
- *  latest release" link off an unset repoUrl), so it's skipped entirely for
- *  that shape of tool -- title, description, and chips still render exactly
- *  as normal. See .pHive/epics/tool-routing-and-grouping/docs/
- *  behavior-specs-slice-3.md AC1/AC4 for the precise condition and its
- *  boundary cases, and AC2 for why drone-hub (live + pagesUrl + originUrl
- *  all set) never reaches this branch. */
-function FrameworkCard({ tool }: { tool: ToolEntry & { components: NonNullable<ToolEntry["components"]> } }) {
-  const isFamilyOnly = !tool.live && !tool.pagesUrl && !tool.originUrl;
+/** Compact card for everything that isn't a live app: mark, name, status,
+ *  pitch; the whole card opens the tool page, Source stays one click away. */
+function CompactCard({ tool }: { tool: ToolEntry }) {
   return (
-    <div className="group col-span-full flex flex-col gap-6 overflow-hidden rounded-xl border border-accent/30 bg-surface transition-colors hover:border-accent/60 sm:flex-row">
-      <div className="relative aspect-video w-full shrink-0 overflow-hidden border-b border-border bg-background sm:aspect-auto sm:w-72 sm:border-b-0 sm:border-r">
-        <ToolPreview tool={tool} alt={`${tool.label} component library`} />
-        <IconBadge tool={tool} />
-        <LiveBadge live={tool.live} />
+    <article className="group relative flex flex-col gap-3 rounded-[var(--radius-lg)] border border-border bg-surface p-5 transition-[border-color,transform] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong motion-safe:hover:-translate-y-0.5">
+      <div className="flex items-center gap-3">
+        <ToolLogo tool={tool} size={36} />
+        <h3 className="text-base font-semibold tracking-tight text-foreground">
+          <Link href={toolPageHref(tool)} className="card-link rounded-sm">
+            {tool.label}
+          </Link>
+        </h3>
       </div>
-
-      <div className="flex flex-1 flex-col justify-between gap-5 px-6 pb-6 pt-5 sm:pl-0">
-        <div>
-          <span className="mb-1.5 inline-block text-xs font-semibold uppercase tracking-wide text-accent">
-            Featured — component framework
-          </span>
-          <div className="flex items-center gap-2">
-            <IconInline tool={tool} />
-            <h2 className="text-lg font-semibold text-foreground">{tool.label}</h2>
-          </div>
-          <p className="mt-1.5 text-sm text-muted">{tool.description}</p>
-
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {tool.components.map((c) => (
-              <li key={c.href}>
-                <a
-                  href={c.href}
-                  className="inline-flex items-center rounded-full border border-border px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-accent/60 hover:text-accent"
-                >
-                  {c.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {!isFamilyOnly && <OpenAndSourceLinks tool={tool} />}
+      <p className="text-sm leading-relaxed text-muted [overflow-wrap:anywhere]">{pitch(tool)}</p>
+      <div className="mt-auto flex items-center justify-between gap-2">
+        <StatusBadge tool={tool} />
+        <SourceLink tool={tool} />
       </div>
-    </div>
+    </article>
   );
 }
 
 export interface ToolGroup {
-  /** Section heading text, e.g. "Live" or "Preview". Any string is valid --
-   *  this component has no built-in notion of what the groups are; deciding
-   *  what the groups are (today: partitioning on tool.live) is the caller's
-   *  job. See .pHive/epics/tool-routing-and-grouping/docs/
-   *  behavior-specs-slice-2.md AC4. */
+  /** Section id + heading. What the groups are is the caller's decision
+   *  (src/app/page.tsx); this component only lays them out. */
+  id: string;
   title: string;
+  intro?: React.ReactNode;
+  /** "live" = big screenshot cards, "compact" = dense mark-and-pitch cards. */
+  variant: "live" | "compact";
   tools: ToolEntry[];
 }
 
 /**
- * Renders an ordered list of tool groups, each as a labeled heading followed
- * by the same 2-column grid (`grid grid-cols-1 gap-5 sm:grid-cols-2`)
- * previously inlined directly in page.tsx's Home component, mapping each
- * tool through the same unchanged ToolCard/FrameworkCard branch. A group
- * with zero tools renders nothing at all for that group -- no heading, no
- * empty grid (see behavior-specs-slice-2.md AC3).
- *
- * Purely server-rendered static layout -- no collapse/expand, animation, or
- * client-side state. See horizontal-plan.md layer 3's explicit non-goals.
+ * Renders an ordered list of tool groups, each a labelled section with its
+ * own grid. A group with zero tools renders nothing at all -- no heading, no
+ * empty grid. Every card links to that tool's own page (/t/<mount>/).
  */
 export default function GroupedToolSections({ groups }: { groups: ToolGroup[] }) {
   return (
@@ -248,21 +115,25 @@ export default function GroupedToolSections({ groups }: { groups: ToolGroup[] })
       {groups.map((group) => {
         if (group.tools.length === 0) return null;
         return (
-          <div key={group.title} className="mb-10 last:mb-0">
-            <h2 className="mb-5 text-2xl font-semibold tracking-tight text-foreground">{group.title}</h2>
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="scroll-mt-24 pt-14 first:pt-0">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <h2 id={`${group.id}-heading`} className="text-2xl font-semibold tracking-tight text-foreground">
+                {group.title} <span className="ml-1 align-middle font-mono text-sm font-normal text-muted">{group.tools.length}</span>
+              </h2>
+              {group.intro ? <div className="max-w-xl text-sm text-muted">{group.intro}</div> : null}
+            </div>
+            <div
+              className={
+                group.variant === "live"
+                  ? "grid grid-cols-1 gap-5 sm:grid-cols-2"
+                  : "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              }
+            >
               {group.tools.map((tool) =>
-                tool.components ? (
-                  <FrameworkCard
-                    key={tool.mount}
-                    tool={tool as ToolEntry & { components: NonNullable<ToolEntry["components"]> }}
-                  />
-                ) : (
-                  <ToolCard key={tool.mount} tool={tool} />
-                ),
+                group.variant === "live" ? <LiveCard key={tool.mount} tool={tool} /> : <CompactCard key={tool.mount} tool={tool} />,
               )}
             </div>
-          </div>
+          </section>
         );
       })}
     </>

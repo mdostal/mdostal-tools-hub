@@ -1,44 +1,121 @@
 @import "tailwindcss";
 
 /*
- * Real brand tokens, verified live from mdostal.com's own shipped CSS
- * (not invented) -- see DESIGN-BRIEF.md. Dark-first: this page's primary
- * surface matches mdostal.com/life.mdostal.com's own dark-by-default
- * presentation rather than defaulting light and overriding for dark.
+ * Brand tokens: .pHive/brand/tokens.json (from brand-system.yaml), aligned
+ * with mdostal.com's own shipped tokens (personal-site app/globals.css):
+ * Inter, neutral greys, Dragon orange. Dark-first; light follows the OS.
+ * Every pair used for text is >= 4.5:1 in both themes (see the YAML).
  */
 :root {
-  --background: #050505;
-  --surface: #0f0f0f;
-  --border: #27272a;
-  --foreground: #f4f4f5;
-  --muted: #9ca3af;
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --surface: #121212;
+  --surface-2: #1a1a1a;
+  --border: #262626;
+  --border-strong: #3f3f3f;
+  --foreground: #fafafa;
+  --muted: #a3a3a3;
   --accent: #ff6b00;
-  --accent-dark: #c05000;
+  --accent-text: #ff8a3d;
+  --on-accent: #0a0a0a;
+  --ok: #4ade80;
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 16px 40px -16px rgb(0 0 0 / 0.7);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 360ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @media (prefers-color-scheme: light) {
   :root {
+    color-scheme: light;
     --background: #fafafa;
     --surface: #ffffff;
-    --border: #e4e4e7;
-    --foreground: #18181b;
-    --muted: #52525b;
+    --surface-2: #f4f4f5;
+    --border: #e5e5e5;
+    --border-strong: #c4c4c4;
+    --foreground: #0a0a0a;
+    --muted: #595959;
+    --accent: #b34a00;
+    --accent-text: #b34a00;
+    --on-accent: #ffffff;
+    --ok: #15803d;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 16px 32px -20px rgb(0 0 0 / 0.25);
   }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
-  --color-accent-dark: var(--accent-dark);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-ok: var(--ok);
   --font-sans: var(--font-inter);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+}
+
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+/* One visible focus treatment everywhere (keyboard only). */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Whole-card link: the title link's ::after covers the card; other links sit above it. */
+.card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.card-raise {
+  position: relative;
+  z-index: 1;
 }

@@ -35,7 +35,10 @@ export function sanityImageUrl(source: SanityImageSource, width = 1200): string 
 }
 
 // Only non-hidden tools, in editor-controlled order -- see that schema's own
-// field comments in the personal-site repo for what each field means.
+// field comments in the personal-site repo for what each field means. The
+// fields after `components` are the optional tool-page fields (tagline ...
+// license); next.config.ts's rewrites ignore them. A video slot is either an
+// uploaded file or a URL; the upload wins, mirroring the schema's own rule.
 export const allToolsQuery = `*[_type == "tool" && hidden != true] | order(sortOrder asc) {
   label,
   "mount": mount.current,
@@ -46,7 +49,17 @@ export const allToolsQuery = `*[_type == "tool" && hidden != true] | order(sortO
   live,
   screenshot,
   icon,
-  components
+  components,
+  tagline,
+  category,
+  features[]{title, body},
+  quickstart{install, firstRun},
+  "video": coalesce(video.file.asset->url, video.url),
+  "videoVertical": coalesce(videoVertical.file.asset->url, videoVertical.url),
+  poster,
+  gallery[]{asset, hotspot, crop, alt, caption},
+  caseStudyUrl,
+  license
 }`;
 
 export interface SanityToolDoc {
@@ -60,4 +73,14 @@ export interface SanityToolDoc {
   screenshot?: SanityImageSource;
   icon?: SanityImageSource;
   components?: { label: string; href: string }[];
+  tagline?: string;
+  category?: string;
+  features?: { title: string; body?: string }[];
+  quickstart?: { install?: string; firstRun?: string };
+  video?: string;
+  videoVertical?: string;
+  poster?: SanityImageSource;
+  gallery?: (SanityImageSource & { alt?: string; caption?: string })[];
+  caseStudyUrl?: string;
+  license?: string;
 }
