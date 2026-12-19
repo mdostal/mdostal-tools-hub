@@ -131,9 +131,9 @@
   },
   "ariadne": {
     "label": "Ariadne",
-    "tagline": "Map every screen of a web app, score its complexity and guide users",
-    "description": "Ariadne crawls a running web app the way each user role would, at desktop, tablet and phone sizes, and records every screen state and action. It scores each screen and flow, charts the whole app and answers how-do-I questions with the shortest route. It redesigned its own review UI by measuring itself.",
-    "category": "oss-tool",
+    "tagline": "Pantheon's god of UI paths and complexity, also a standalone framework",
+    "description": "Ariadne is the Pantheon god for UI paths and complexity. It crawls a running web app the way each user role would, at desktop, tablet and phone sizes, scores every screen and flow, charts the whole app and answers how-do-I questions with the shortest route. It also runs standalone as a framework, with no Pantheon needed, and redesigned its own review UI by measuring itself.",
+    "category": "pantheon",
     "status": "cli",
     "features": [
       {
