@@ -1,0 +1,18 @@
+# Logo exploration for tools.mdostal (ui-overhaul-1218). OFFERED, NOT SHIPPED.
+status: kept-existing
+shipped: public/brand/toolgrid.svg
+selected: null
+notes: >
+  The hub already has a logo: the toolgrid mark (wrench, gear, compass, blade,
+  Dragon orange on ink) from PR #5. Per the overhaul brief an existing logo is
+  kept, so this run only redrew it as a clean hand-made SVG
+  (public/brand/toolgrid.svg) and regenerated the favicon set from it.
+  Candidates here are an option for the operator. The strongest alternative is
+  direction-2/0 or direction-2/2 (a dragon in flame): it ties the tools site to
+  the Dostal Technology dragon on mdostal.com, which the toolgrid does not.
+  direction-1 restates the current toolgrid; direction-3 ([/] path mark) reads
+  well at 16px but says little about the family. Wordmark renders
+  (direction-1/1, direction-2/1, direction-3/1) are not usable as marks.
+  To adopt one: set `selected:` to its path, redraw it as SVG by hand, and
+  replace public/brand/toolgrid*.svg + src/app/icon.svg/favicon.ico/apple-icon.png.
+models: [gemini:gemini-nano-banana-3, xai:grok-imagine-image]

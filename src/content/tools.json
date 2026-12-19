@@ -1,0 +1,2847 @@
+{
+  "allergy-locator": {
+    "label": "Allergy Locator",
+    "tagline": "Pick your allergens and see where in the US is best or worst for you",
+    "description": "Allergy Locator is an interactive US map that colors places by pollen season length, intensity and climate for the allergens you choose. It runs on open USDA and GBIF data with no login and no tracking. It is directional, not medical advice.",
+    "category": "oss-tool",
+    "status": "live",
+    "features": [
+      {
+        "title": "Severity, not presence",
+        "body": "Colors come from pollen-season length, intensity, climate and planted turf for your allergens, so a grass map is not one red block."
+      },
+      {
+        "title": "Overlay and composite modes",
+        "body": "Toggle allergens one at a time, or set a 0 to 100 sensitivity per allergen for a personal composite score."
+      },
+      {
+        "title": "Saved profiles and compare",
+        "body": "Save two or more named profiles and compare them on the map, with a max, noisy-or or side-by-side view."
+      },
+      {
+        "title": "Shareable links",
+        "body": "The whole view lives in the URL, so a link restores it; plain query params such as allergens and month also work."
+      },
+      {
+        "title": "City ranking table",
+        "body": "An accessible table ranks the 168 cities and exports to CSV, alongside colorblind-safe palettes and 0 to 50 to 100 legends."
+      },
+      {
+        "title": "MCP server and skill",
+        "body": "Tools such as get_allergy_severity, get_composite_score and generate_report expose the real scoring engine to agents."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/allergy-locator.git && cd allergy-locator && npm install",
+      "firstRun": "npm run dev"
+    },
+    "repoUrl": "https://github.com/mdostal/allergy-locator",
+    "pagesUrl": "https://mdostal.github.io/allergy-locator/",
+    "liveUrl": "https://tools.mdostal.com/allergy-locator/",
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/allergy-locator/",
+    "prUrl": "https://github.com/mdostal/allergy-locator/pull/32",
+    "license": "MIT",
+    "logo": "/media/allergy-locator/logo.svg",
+    "screenshot": "/media/allergy-locator/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/allergy-locator/shot-2.webp",
+        "alt": "Allergy Locator: Pages Hero",
+        "caption": "Pages Hero",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/allergy-locator/shot-3.webp",
+        "alt": "Allergy Locator: Map Mobile on a phone",
+        "caption": "Map Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Allergy Locator, Map screen",
+      "before": {
+        "src": "/media/allergy-locator/before.webp",
+        "alt": "Allergy Locator Map before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/allergy-locator/after.webp",
+        "alt": "Allergy Locator Map after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "306 failures on desktop and 423 on mobile across map, Care access, About and Pages",
+        "after": "0 in light and dark"
+      },
+      {
+        "title": "Map speed",
+        "before": "Timeframe to June re-interpolation took 187.2 ms and a city click 226.9 ms",
+        "after": "50.9 ms (3.7x faster) and 109.6 ms (2.1x faster)"
+      },
+      {
+        "title": "App panel",
+        "before": "Simulated panel mean 4.83, floor 3.67",
+        "after": "5.82, floor 4.83 (Wilcoxon p = 1.7e-6)"
+      },
+      {
+        "title": "Pages site",
+        "before": "Complexity 22.0; panel mean 5.82",
+        "after": "19.9 on desktop and 17.8 on mobile; panel mean 6.56 (p = 5.9e-6)"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 49,
+        "after": 43.5,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 50.4,
+        "after": 55.3,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 306,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 4.83,
+        "after": 5.82,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/allergy-locator/demo-720.mp4",
+    "poster": "/media/allergy-locator/poster.webp"
+  },
+  "ariadne": {
+    "label": "Ariadne",
+    "tagline": "Map every screen of a web app, score its complexity and guide users",
+    "description": "Ariadne crawls a running web app the way each user role would, at desktop, tablet and phone sizes, and records every screen state and action. It scores each screen and flow, charts the whole app and answers how-do-I questions with the shortest route. It redesigned its own review UI by measuring itself.",
+    "category": "oss-tool",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Map",
+        "body": "A Playwright crawler records a state graph per role and viewport, with every control's role, name, selector and position; it is read-only by default."
+      },
+      {
+        "title": "Measure",
+        "body": "Each screen gets a 0 to 100 complexity score plus contrast in light and dark, overflow, target size and axe checks, and each flow gets steps, clicks and a predicted time."
+      },
+      {
+        "title": "Chart",
+        "body": "The whole app is drawn as one graph coloured by complexity, with filters such as screens with 100+ controls or dead ends."
+      },
+      {
+        "title": "Guide",
+        "body": "It answers how-do-I questions with the shortest route and highlights the next control on the live page, over HTTP and MCP."
+      },
+      {
+        "title": "Diff",
+        "body": "A re-crawl after a release reports what got simpler or more complex, longer flows and new contrast failures or dead ends."
+      },
+      {
+        "title": "Parity and forecast",
+        "body": "Before a redesign ships it checks that no feature was lost and forecasts the scores the change should reach."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/ariadne.git && cd ariadne && npm ci && npx playwright install chromium",
+      "firstRun": "npm run demo"
+    },
+    "repoUrl": "https://github.com/mdostal/ariadne",
+    "pagesUrl": "https://mdostal.github.io/ariadne/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/ariadne/",
+    "prUrl": null,
+    "license": "MIT",
+    "logo": "/media/ariadne/logo.svg",
+    "screenshot": "/media/ariadne/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/ariadne/shot-2.webp",
+        "alt": "Ariadne: Graph Desktop",
+        "caption": "Graph Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/ariadne/shot-3.webp",
+        "alt": "Ariadne: Flow Desktop",
+        "caption": "Flow Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/ariadne/shot-4.webp",
+        "alt": "Ariadne: Inbox Phone on a phone",
+        "caption": "Inbox Phone",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "highlights": [
+      {
+        "title": "Heavy screens, desktop",
+        "before": "20 heavy page states",
+        "after": "1"
+      },
+      {
+        "title": "Phone overflow",
+        "before": "66 phone pages wider than the screen",
+        "after": "0"
+      },
+      {
+        "title": "Small targets, phone",
+        "before": "528 major target-size findings",
+        "after": "0"
+      },
+      {
+        "title": "Mean page score, phone",
+        "before": "20.7 (0 to 100, lower is calmer)",
+        "after": "18.9"
+      }
+    ],
+    "video": "/media/ariadne/demo-720.mp4",
+    "poster": "/media/ariadne/poster.webp"
+  },
+  "auriga": {
+    "label": "Auriga",
+    "tagline": "Routes each ticket to the right agent lane, from board facts",
+    "description": "Auriga is the router of the Pantheon agent layer. It reads the ticket board, picks the right lane and agent for each unassigned item, and moves status only when the board shows it is true. A read-only dashboard shows its epics, stories and activity.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Capability-aware routing",
+        "body": "Stories written for plugin-hive go to Claude lanes that have it, and other work goes to the Codex and Opencode lanes."
+      },
+      {
+        "title": "Capacity caps",
+        "body": "Per-agent, per-runtime and per-cycle limits stop one overloaded runtime from collapsing throughput."
+      },
+      {
+        "title": "Status from board facts",
+        "body": "A finished run moves an issue to in_review, and a merged linked PR moves it to done; Auriga only assigns and re-runs, and never deletes or cancels."
+      },
+      {
+        "title": "Zombie recovery",
+        "body": "Stale or failed in-progress issues are found and re-run each cycle."
+      },
+      {
+        "title": "Dry-run cycles",
+        "body": "npm run dry computes and logs every decision and assigns nothing, so you can check a policy first."
+      },
+      {
+        "title": "Read-only dashboard",
+        "body": "An operator dashboard shows epics, stories and an activity feed with real URLs, and tables become stacked cards on phones."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://mdostal.github.io/auriga/install.sh | bash",
+      "firstRun": "cd src/router && npm run dry"
+    },
+    "repoUrl": "https://github.com/mdostal/auriga",
+    "pagesUrl": "https://mdostal.github.io/auriga/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/auriga/",
+    "prUrl": "https://github.com/mdostal/auriga/pull/313",
+    "license": "MIT",
+    "logo": "/media/auriga/logo.svg",
+    "screenshot": "/media/auriga/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/auriga/shot-2.webp",
+        "alt": "Auriga: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/auriga/shot-3.webp",
+        "alt": "Auriga: App Mobile on a phone",
+        "caption": "App Mobile",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "src": "/media/auriga/shot-4.webp",
+        "alt": "Auriga: Pages Mobile on a phone",
+        "caption": "Pages Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Auriga, App screen",
+      "before": {
+        "src": "/media/auriga/before.webp",
+        "alt": "Auriga App before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/auriga/after.webp",
+        "alt": "Auriga App after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Dashboard navigation",
+        "before": "State-driven navigation: the crawler reached 2 screens and none of the 3 primary flows",
+        "after": "Real URLs and links: 24 screens reached, Activity and Open epic in 1 step, Read story in 2, 0 dead ends"
+      },
+      {
+        "title": "Contrast",
+        "before": "11 light and 11 dark failures in the app, 10 and 10 on Pages",
+        "after": "0 and 0, enforced by a test that fails the build if a text colour drops below WCAG AA"
+      },
+      {
+        "title": "Theme toggle",
+        "before": "Its accessible name kept changing (Day chart, Night chart); 6 dead ends in replay",
+        "after": "One stable label with aria-pressed; 0 dead ends"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "App contrast failures, light + dark",
+        "before": 22,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Pages contrast failures, light + dark",
+        "before": 20,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "App panel score",
+        "before": 5.3,
+        "after": 6.47,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Pages panel score",
+        "before": 5.78,
+        "after": 6.91,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/auriga/demo-720.mp4",
+    "poster": "/media/auriga/poster.webp"
+  },
+  "cleanup-tools": {
+    "label": "Cleanup Tools",
+    "tagline": "Preview file moves and deletions, then approve them before anything runs.",
+    "description": "Cleanup Tools sorts downloads, finds duplicates and reclaims disk space on macOS and Arch Linux. It stages every proposed move or deletion in a local review queue, so people who want a tidy disk can see each change and approve it before a command applies it.",
+    "category": "oss-tool",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Review queue",
+        "body": "Approve, reject or undo each proposed move, with thumbnails, bulk decisions by group and keyboard shortcuts."
+      },
+      {
+        "title": "Guided sort",
+        "body": "Sort loose files across your folders into buckets with custom rules, planned from the app or the terminal."
+      },
+      {
+        "title": "Careful space reclaim",
+        "body": "Preview caches and build folders before deleting them, with unbacked-up master paths protected and Docker pruning opt-in."
+      },
+      {
+        "title": "Survey and duplicates",
+        "body": "See what takes up space and find exact duplicates by size and hash without moving anything."
+      },
+      {
+        "title": "Local photo and document grouping",
+        "body": "Optional local models group photos by person and documents by topic without sending files off your device."
+      },
+      {
+        "title": "Optional AI suggestions and chat",
+        "body": "Anthropic proposes buckets for unclear files and chat can inspect folders, with spending limits and no power to move or delete."
+      }
+    ],
+    "quickstart": {
+      "install": "python3 -m pip install git+https://github.com/mdostal/cleanup-tools.git",
+      "firstRun": "demo=$(mktemp -d) && touch \"$demo/Trail map.pdf\" && cleanup sort \"$demo\"   # then run `cleanup approve` to open the review queue"
+    },
+    "repoUrl": "https://github.com/mdostal/cleanup-tools",
+    "pagesUrl": "https://mdostal.github.io/cleanup-tools/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/cleanup-tools/",
+    "prUrl": "https://github.com/mdostal/cleanup-tools/pull/7",
+    "license": "MIT",
+    "logo": "/media/cleanup-tools/logo.svg",
+    "screenshot": "/media/cleanup-tools/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/cleanup-tools/shot-2.webp",
+        "alt": "Cleanup Tools: Card Queue",
+        "caption": "Card Queue",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/cleanup-tools/shot-3.webp",
+        "alt": "Cleanup Tools: Pages",
+        "caption": "Pages",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "Cleanup Tools, Dashboard screen",
+      "before": {
+        "src": "/media/cleanup-tools/before.webp",
+        "alt": "Cleanup Tools Dashboard before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/cleanup-tools/after.webp",
+        "alt": "Cleanup Tools Dashboard after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Contrast failures, app (light + dark)",
+        "before": 12,
+        "after": 0,
+        "note": "WCAG 2 and APCA, routable screens",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, Pages site",
+        "before": 23,
+        "after": 0,
+        "note": "GitHub Pages site",
+        "better": "lower"
+      },
+      {
+        "label": "Pages mean screen complexity",
+        "before": 32,
+        "after": 19.4,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score, app",
+        "before": 5.16,
+        "after": 6.09,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/cleanup-tools/demo-720.mp4",
+    "poster": "/media/cleanup-tools/poster.webp"
+  },
+  "coin-finder": {
+    "label": "Coin Finder",
+    "tagline": "Find wallet backups on your own drives and review them locally",
+    "description": "Coin Finder searches folders and drives you point it at for cryptocurrency wallet files and reads the addresses in them. It checks balances only when you choose to, and shows the findings in a local web app. It is for people who stashed coins years ago and lost track of where.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Scan to review",
+        "body": "Pick a folder and one job runs search, analyze, balance check, filter and a relationship graph, with live progress on long scans."
+      },
+      {
+        "title": "Review before you go online",
+        "body": "Local discovery works offline, and the scan screen says what goes online and when; a status chip shows OFFLINE or ONLINE on every page."
+      },
+      {
+        "title": "Many sources",
+        "body": "Scan local directories, mounted drives, Google Drive and Gmail, and save folders to scan again in one click."
+      },
+      {
+        "title": "20 coins",
+        "body": "Address detection and balance checks cover Bitcoin, Ethereum, Dogecoin, Litecoin, Ripple, Cardano and others, and new coins are added as a small service module."
+      },
+      {
+        "title": "Recoverability report",
+        "body": "A report names the wallet software, whether it is encrypted and how long its addresses have been dormant on chain."
+      },
+      {
+        "title": "Local only",
+        "body": "The web app binds to 127.0.0.1 and refuses to start on any other address; a macOS desktop shell wraps the same app."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/coin-finder.git && cd coin-finder && python3 -m venv .venv && source .venv/bin/activate && python -m pip install -r requirements.txt",
+      "firstRun": "python web/app.py, then open http://127.0.0.1:5050"
+    },
+    "repoUrl": "https://github.com/mdostal/coin-finder",
+    "pagesUrl": "https://mdostal.github.io/coin-finder/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/coin-finder/",
+    "prUrl": "https://github.com/mdostal/coin-finder/pull/54",
+    "license": "MIT",
+    "screenshot": "/media/coin-finder/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/coin-finder/shot-2.webp",
+        "alt": "Coin Finder: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/coin-finder/shot-3.webp",
+        "alt": "Coin Finder: Saved Folders",
+        "caption": "Saved Folders",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/coin-finder/shot-4.webp",
+        "alt": "Coin Finder: Settings",
+        "caption": "Settings",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/coin-finder/shot-5.webp",
+        "alt": "Coin Finder: Phone Scan on a phone",
+        "caption": "Phone Scan",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Coin Finder, Saved Folders screen",
+      "before": {
+        "src": "/media/coin-finder/before.webp",
+        "alt": "Coin Finder Saved Folders before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/coin-finder/after.webp",
+        "alt": "Coin Finder Saved Folders after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Phone layout",
+        "before": "A 980 px layout on a 390 px screen (no viewport meta); phone panel mean 4.90, floor 3.33",
+        "after": "Fits the phone; panel mean 6.10, floor 5.83"
+      },
+      {
+        "title": "Navigation labels",
+        "before": "Cloud, Manage and Email tabs, and a dead end at /update",
+        "after": "Mounts, Saved folders and Gmail, matching their page titles; dead ends 1 to 0"
+      },
+      {
+        "title": "Empty states",
+        "before": "Bare italic lines",
+        "after": "A heading, one sentence and one action, such as Start your first scan"
+      },
+      {
+        "title": "Pages guide",
+        "before": "One unreadable mock-up; panel mean 6.03",
+        "after": "A four-file keyboard-accessible preview and a real app screenshot; panel mean 6.77 (p = 2.6e-06)"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "App panel score",
+        "before": 5.53,
+        "after": 6.21,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Guide panel score",
+        "before": 6.03,
+        "after": 6.77,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "App complexity, desktop",
+        "before": 17.2,
+        "after": 16.5,
+        "note": "Mean across reached screens, 0 to 100",
+        "better": "lower"
+      },
+      {
+        "label": "App complexity, phone",
+        "before": 17.3,
+        "after": 15.7,
+        "note": "Mean across reached screens, 0 to 100",
+        "better": "lower"
+      }
+    ],
+    "video": "/media/coin-finder/demo-720.mp4",
+    "poster": "/media/coin-finder/poster.webp"
+  },
+  "consus": {
+    "label": "Consus",
+    "tagline": "Decisions, docs and diagrams for a repo, with an API agents can use",
+    "description": "Consus indexes a repo's planning docs, decisions and diagrams into a local knowledge base, and lets you read, edit and decide on them in a browser. Agents read and write the same data over HTTP, and approved decisions become versioned entries. It runs on local SQLite and makes no outbound calls unless you configure one.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Decision queue",
+        "body": "A go or no-go queue with a question, a recommendation and evidence per item, keyboard navigation and a visible reason when Submit is disabled."
+      },
+      {
+        "title": "On-demand repo index",
+        "body": "One scan reads a repo's .pHive planning and epic files into a doc index, for one project or all configured repos."
+      },
+      {
+        "title": "Editable diagrams",
+        "body": "Drag, relabel, connect and delete nodes on a diagram, with a live changeset of what is pending."
+      },
+      {
+        "title": "Fire to harness",
+        "body": "One action sends a doc or diagram edit to your agent harness as a proposal, through a file, command or webhook transport."
+      },
+      {
+        "title": "Versioned knowledge base",
+        "body": "Approved decisions and docs become KB entries grouped by collection, with a version trail."
+      },
+      {
+        "title": "Agent setup and skins",
+        "body": "npm run agent:init installs a Claude Code skill, and the UI has four skins, light and dark themes, a client switcher and a Cmd+K palette."
+      }
+    ],
+    "quickstart": {
+      "install": "npm install",
+      "firstRun": "npm run dev"
+    },
+    "repoUrl": "https://github.com/mdostal/consus",
+    "pagesUrl": "https://mdostal.github.io/consus/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/consus/",
+    "prUrl": "https://github.com/mdostal/consus/pull/222",
+    "license": "MIT",
+    "logo": "/media/consus/logo.svg",
+    "screenshot": "/media/consus/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/consus/shot-2.webp",
+        "alt": "Consus: Projects Desktop",
+        "caption": "Projects Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/consus/shot-3.webp",
+        "alt": "Consus: Kb Desktop",
+        "caption": "Kb Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/consus/shot-4.webp",
+        "alt": "Consus: Decisions Mobile on a phone",
+        "caption": "Decisions Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Consus, Decisions screen",
+      "before": {
+        "src": "/media/consus/before.webp",
+        "alt": "Consus Decisions before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/consus/after.webp",
+        "alt": "Consus Decisions after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Phone layout",
+        "before": "The KB page was about 1017 px wide with a clipped nav",
+        "after": "Fits 390 px, with a bottom tab bar and one View menu for client, theme and skin"
+      },
+      {
+        "title": "Routes",
+        "before": "Every tab lived at one route",
+        "after": "Each tab has a URL (/inbox, /projects, /kb, /docs, /events), so links, refresh and Back work"
+      },
+      {
+        "title": "Contrast",
+        "before": "5 light and 4 dark failures",
+        "after": "0 and 0, with tokens tested for WCAG AA on every text pairing"
+      },
+      {
+        "title": "Landing page",
+        "before": "A one-screen page; Pages panel mean 4.81",
+        "after": "A product preview, glossary, trust section and quickstart; panel mean 6.86"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 9,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Decisions home, phone",
+        "before": 27.9,
+        "after": 24.6,
+        "note": "matched route /, complexity, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score, app",
+        "before": 4.73,
+        "after": 5.7,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Simulated panel score, landing page",
+        "before": 4.81,
+        "after": 6.86,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/consus/demo-720.mp4",
+    "poster": "/media/consus/poster.webp"
+  },
+  "dostal-tools": {
+    "label": "Dostal Tools",
+    "tagline": "Check your camera, speakers and mic before a call, on Linux",
+    "description": "Dostal Tools is a local web page that tests what your callers see and hear. It flips an upside-down webcam, plays test sounds through your speakers, and cancels the echo your speakers feed back into the microphone. Everything runs on your own computer and nothing leaves it unless you ask.",
+    "category": "oss-tool",
+    "status": "cli",
+    "features": [
+      {
+        "title": "One-glance status",
+        "body": "The overview says whether camera, speakers, microphone and echo are ready, and offers the fix when one is not."
+      },
+      {
+        "title": "Flipped camera",
+        "body": "Turns an upside-down webcam the right way up as a virtual camera that any call app can pick."
+      },
+      {
+        "title": "Speaker test sounds",
+        "body": "Plays a frequency sweep, bass steps, pink noise and a phase check to the left and right speakers."
+      },
+      {
+        "title": "Echo-cancelled microphone",
+        "body": "Measures how much speaker sound the microphone hears and sets a cleaned-up mic as the default."
+      },
+      {
+        "title": "Setup assistant",
+        "body": "Measures the speakers through the microphone, shows the response curve and proposes a speaker EQ you can apply or export."
+      },
+      {
+        "title": "Demo mode",
+        "body": "Serves the same page with made-up devices on any machine that runs Python 3, touching nothing."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/dostal-tools && cd dostal-tools && ./install.sh",
+      "firstRun": "dostal-tools"
+    },
+    "repoUrl": "https://github.com/mdostal/dostal-tools",
+    "pagesUrl": "https://mdostal.github.io/dostal-tools/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/dostal-tools/",
+    "prUrl": "https://github.com/mdostal/dostal-tools/pull/9",
+    "license": "MIT",
+    "logo": "/media/dostal-tools/logo.svg",
+    "screenshot": "/media/dostal-tools/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/dostal-tools/shot-2.webp",
+        "alt": "Dostal Tools: Screenshot Camera",
+        "caption": "Screenshot Camera",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/dostal-tools/shot-3.webp",
+        "alt": "Dostal Tools: Screenshot Speakers",
+        "caption": "Screenshot Speakers",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/dostal-tools/shot-4.webp",
+        "alt": "Dostal Tools: Screenshot Echo",
+        "caption": "Screenshot Echo",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/dostal-tools/shot-5.webp",
+        "alt": "Dostal Tools: Screenshot Assistant",
+        "caption": "Screenshot Assistant",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "Dostal Tools, Assistant screen",
+      "before": {
+        "src": "/media/dostal-tools/before.webp",
+        "alt": "Dostal Tools Assistant before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/dostal-tools/after.webp",
+        "alt": "Dostal Tools Assistant after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 35.6,
+        "after": 17.4,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 33.3,
+        "after": 24.3,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 10,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 5.46,
+        "after": 6.3,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/dostal-tools/demo-720.mp4",
+    "poster": "/media/dostal-tools/poster.webp"
+  },
+  "dt-forge": {
+    "label": "DT Forge",
+    "tagline": "AI-assisted 3D-printing shop floor for Bambu X1C makers",
+    "description": "An open-source local workbench tracking your Bambu X1C prints and personal STLs safely on your machine. Includes a bring-your-own-key shell, manifest reconciliation, and read-only LAN printer adapter.",
+    "category": "oss-tool",
+    "status": "live",
+    "features": [
+      {
+        "title": "BYOK Vault",
+        "body": "Keep API keys local with Portunus and Heimdall routing."
+      },
+      {
+        "title": "Shop-Floor Manifest",
+        "body": "Track your 3D models and print logs without committing personal STLs."
+      },
+      {
+        "title": "LAN Printer Link",
+        "body": "Read X1C status and filament levels safely via MQTT over LAN."
+      },
+      {
+        "title": "Slicer Knowledge Base",
+        "body": "Browse verified citations for algorithms like WaveOverhangs."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/dt-forge.git\ncd dt-forge/app",
+      "firstRun": "DT_FORGE_MOCK=1 npm start"
+    },
+    "repoUrl": "https://github.com/mdostal/dt-forge",
+    "pagesUrl": "https://mdostal.github.io/dt-forge/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/dt-forge/",
+    "prUrl": "https://github.com/mdostal/dt-forge/pull/14",
+    "license": "MIT",
+    "logo": "/media/dt-forge/logo.svg",
+    "screenshot": "/media/dt-forge/shot-1.webp",
+    "beforeAfter": {
+      "label": "DT Forge, App Desktop Dark screen",
+      "before": {
+        "src": "/media/dt-forge/before.webp",
+        "alt": "DT Forge App Desktop Dark before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/dt-forge/after.webp",
+        "alt": "DT Forge App Desktop Dark after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 3,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 3.81,
+        "after": 5.93,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Pages panel score",
+        "before": 4.6,
+        "after": 6.52,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/dt-forge/demo-720.mp4",
+    "poster": "/media/dt-forge/poster.webp"
+  },
+  "fama": {
+    "label": "Fama",
+    "tagline": "Operator console for a content engine: approvals, runs and analytics",
+    "description": "Fama is the content layer of Pantheon. It gathers what needs a person across content brands into one awaiting list, and shows run logs, analytics and a versioned strategy per brand. Anything that reaches real people or spends credits happens only on a human click or an explicit rule.",
+    "category": "pantheon",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Awaiting list",
+        "body": "Everything that needs a person, across brands and oldest first, split into Needs you and For your information."
+      },
+      {
+        "title": "Human-gated actions",
+        "body": "Approving, replying, hiding or spending credits needs a click or an explicit per-brand rule, and rules are off by default."
+      },
+      {
+        "title": "Run log",
+        "body": "Shows what Fama did for a brand, newest first, with Pause and Go live controls; a value the provider does not report shows as null with its reason."
+      },
+      {
+        "title": "Analytics views",
+        "body": "Shows a brand's analytics as the provider reports them, one view at a time, and computes nothing itself."
+      },
+      {
+        "title": "Versioned strategy",
+        "body": "A brand's strategy is stored as versions with pillars and a posting cadence."
+      },
+      {
+        "title": "Harness plugin",
+        "body": "It ships an MCP stdio server, a fama CLI and fama agent init, and runs standalone with a demo mode."
+      }
+    ],
+    "quickstart": {
+      "install": "npm install && npm run build",
+      "firstRun": "./bin/fama.js serve, then open http://127.0.0.1:8730 and enter the pairing code printed in the terminal"
+    },
+    "repoUrl": null,
+    "pagesUrl": null,
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/fama/",
+    "prUrl": null,
+    "license": "UNLICENSED",
+    "logo": "/media/fama/logo.svg",
+    "screenshot": "/media/fama/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/fama/shot-2.webp",
+        "alt": "Fama: Strategy",
+        "caption": "Strategy",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/fama/shot-3.webp",
+        "alt": "Fama: Deep Dives",
+        "caption": "Deep Dives",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/fama/shot-4.webp",
+        "alt": "Fama: Awaiting Mobile on a phone",
+        "caption": "Awaiting Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Fama, Awaiting screen",
+      "before": {
+        "src": "/media/fama/before.webp",
+        "alt": "Fama Awaiting before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/fama/after.webp",
+        "alt": "Fama Awaiting after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Logo",
+        "before": "No logo",
+        "after": "An SVG mark with lockups, a favicon set and W3C tokens generated from the CSS tokens"
+      },
+      {
+        "title": "Contrast",
+        "before": "143 light and 16 dark failures on desktop",
+        "after": "0 and 0, with text tokens recomputed on a brand palette and tested"
+      },
+      {
+        "title": "Phone header",
+        "before": "The header and a wrapped seven-item nav pushed the title to the middle of the screen",
+        "after": "A compact sticky header and a 4-column nav"
+      },
+      {
+        "title": "Awaiting rows",
+        "before": "Row buttons did not say what they act on",
+        "after": "Each row says what its buttons act on, and the page leads with a count of what needs you"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 24,
+        "after": 21.9,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 33.8,
+        "after": 30.9,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 159,
+        "after": 0,
+        "note": "desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 5.22,
+        "after": 6.07,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ]
+  },
+  "framework": {
+    "label": "Drone Hub",
+    "tagline": "React components for drone maps, 3D models and video walkthroughs",
+    "description": "Drone Hub (@dostal/framework) is a shadcn-style set of 14 React components for drone property intelligence. They cover a georeferenced map viewer, a 3D mesh viewer, a geo-anchored overlay, video tours and a Minecraft terrain exporter. Each one has a live demo, a usage snippet and a docs page, and everything renders in the browser.",
+    "category": "framework",
+    "status": "live",
+    "features": [
+      {
+        "title": "Map layer viewer",
+        "body": "LayerViewer drapes toggleable, opacity-controlled overlays on a satellite base map, with swipe-compare, GPS align and measurement."
+      },
+      {
+        "title": "3D mesh viewer",
+        "body": "Model3D is a lazy-loaded orbit-and-measure viewer for meshes and point clouds, and LandOverlay places a model on the map at a real latitude and longitude."
+      },
+      {
+        "title": "Video walkthroughs",
+        "body": "VideoTour steps a floor plan through doorway-linked clips, VideoAnnotator draws on frames, and TourBuilder exports validated tour.json manifests."
+      },
+      {
+        "title": "Minecraft export",
+        "body": "VoxelTerrain renders blocky terrain from a heightmap, and MinecraftExport writes a real Sponge Schematic (.schem) file."
+      },
+      {
+        "title": "Pipeline components",
+        "body": "FlightCoverageAnalyzer judges photogrammetric overlap, and FileUpload, FileList and ProcessingStatus cover uploads and job state."
+      },
+      {
+        "title": "Live demos and docs",
+        "body": "Every component lists a live demo and a docs page, with a category filter, a quick-jump palette and copy-paste install bars."
+      }
+    ],
+    "quickstart": {
+      "install": "npm install",
+      "firstRun": "npm run dev"
+    },
+    "repoUrl": "https://github.com/mdostal/drone-hub",
+    "pagesUrl": "https://mdostal.github.io/drone-hub/",
+    "liveUrl": "https://tools.mdostal.com/framework/",
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/drone-hub/",
+    "prUrl": "https://github.com/mdostal/drone-hub/pull/4",
+    "license": "MIT",
+    "logo": "/media/framework/logo.svg",
+    "screenshot": "/media/framework/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/framework/shot-2.webp",
+        "alt": "Drone Hub: Docs Layer Viewer",
+        "caption": "Docs Layer Viewer",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/framework/shot-3.webp",
+        "alt": "Drone Hub: Pages",
+        "caption": "Pages",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/framework/shot-4.webp",
+        "alt": "Drone Hub: Gallery Mobile on a phone",
+        "caption": "Gallery Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Drone Hub, Docs Layer Viewer screen",
+      "before": {
+        "src": "/media/framework/before.webp",
+        "alt": "Drone Hub Docs Layer Viewer before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/framework/after.webp",
+        "alt": "Drone Hub Docs Layer Viewer after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "64 desktop and 50 mobile failures in the app, 12 and 6 on Pages",
+        "after": "0 on every surface, in light and dark"
+      },
+      {
+        "title": "3D demo weight",
+        "before": "Model3D loaded a 10.45 MB GLB and 415 KB of JS up front",
+        "after": "0 B of GLB and 227 KB of JS until click-to-launch (61% faster settle)"
+      },
+      {
+        "title": "Layer viewer docs",
+        "before": "Engineering prose at the top of each component page (complexity 44.3)",
+        "after": "A Reference Card with a demo link, install bar and controls (complexity 20.4)"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 64,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Model3D initial GLB (MB)",
+        "before": 10.45,
+        "after": 0,
+        "note": "Lazy WebGL gate before click",
+        "better": "lower"
+      },
+      {
+        "label": "Matched-route complexity",
+        "before": 26.8,
+        "after": 20.8,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 5.31,
+        "after": 6.57,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/framework/demo-720.mp4",
+    "poster": "/media/framework/poster.webp"
+  },
+  "gigradar": {
+    "label": "Gig Radar",
+    "tagline": "Finds fractional and contract roles that fit your rules, and says why",
+    "description": "Gig Radar tracks the job sources you enable, runs each listing through your hard criteria, and shows a pass or fail reason for every rule. It drafts applications for you to approve and runs on a schedule. It is for independent consultants and fractional specialists who want a shortlist they can trust.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Explainable gate",
+        "body": "Every listing gets a pass or fail with a reason per rule: rate floor, hours cap, fresh stage, no contract-to-hire and role fit."
+      },
+      {
+        "title": "Pluggable sources",
+        "body": "Enable built-in sources such as LinkedIn, GoFractional and A.Team, or add one with a URL and an LLM extraction recipe."
+      },
+      {
+        "title": "Assisted apply",
+        "body": "It stages a draft application per gig for your review; a submit policy (manual, on-approval, graduated or auto) with a kill switch and daily cap decides what is sent."
+      },
+      {
+        "title": "Scheduled scans",
+        "body": "A scheduler runs scans on a cron with per-source backoff, desktop notifications and a daily brief of the best new gigs per line of work."
+      },
+      {
+        "title": "MCP server",
+        "body": "Tools such as list_gigs, get_gig, update_gig_status and run_scan are available over stdio to Claude Desktop, Claude Code or T3 Code."
+      },
+      {
+        "title": "Local and bring your own key",
+        "body": "The app listens on 127.0.0.1 only, and you supply your own Anthropic key and Google OAuth client."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/gigradar.git && cd gigradar && npm install",
+      "firstRun": "npm run dev, then open http://127.0.0.1:3000"
+    },
+    "repoUrl": "https://github.com/mdostal/gigradar",
+    "pagesUrl": "https://mdostal.github.io/gigradar/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/gigradar/",
+    "prUrl": null,
+    "license": "MIT",
+    "logo": "/media/gigradar/logo.svg",
+    "screenshot": "/media/gigradar/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/gigradar/shot-2.webp",
+        "alt": "Gig Radar: Pages Mobile on a phone",
+        "caption": "Pages Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Gig Radar, Pages screen",
+      "before": {
+        "src": "/media/gigradar/before.webp",
+        "alt": "Gig Radar Pages before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/gigradar/after.webp",
+        "alt": "Gig Radar Pages after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Today page",
+        "before": "Every alert, source and setting on one 14,000 px page with about 500 controls (complexity 56.1 on desktop)",
+        "after": "An at-a-glance strip, Needs you, Ready to send and the gig list (complexity 36.2)"
+      },
+      {
+        "title": "Contrast",
+        "before": "98 desktop and 215 phone contrast failures across light and dark",
+        "after": "0 in both themes, from shared theme tokens"
+      },
+      {
+        "title": "Primary flows",
+        "before": "3 of 6 primary flows reachable by the crawler",
+        "after": "All 6, in 1 to 2 steps each, on desktop and phone"
+      },
+      {
+        "title": "Source errors",
+        "before": "Repeated source failures listed one by one",
+        "after": "Grouped, with a two-step Resolve all; every button names its source"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 98,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Today screen complexity",
+        "before": 56.1,
+        "after": 36.2,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 71.9,
+        "after": 59.5,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 4.28,
+        "after": 5.26,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/gigradar/demo-720.mp4",
+    "poster": "/media/gigradar/poster.webp"
+  },
+  "heimdall": {
+    "label": "Heimdall",
+    "tagline": "Health-aware gateway that routes agent work to a lane that is up",
+    "description": "Heimdall watches every LLM lane (a provider, account and runtime) and reports whether it is up, down, out of credit or degraded. It turns lanes off and on to match, and answers which healthy lane should take a task. It ships a live dashboard, a CLI, an HTTP API and MCP tools.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Lane health sensing",
+        "body": "It reports each lane as up, down, out of credit or degraded across Claude, Codex, Gemini, Kimi, OpenRouter and Ollama."
+      },
+      {
+        "title": "Actuation",
+        "body": "It disables or re-enables a lane's mapped Multica agents to match its health, and a manual override of enabled, disabled or auto always wins."
+      },
+      {
+        "title": "Advisory routing",
+        "body": "It answers which healthy lane to use with a swappable strategy: priority, round-robin, scored or off."
+      },
+      {
+        "title": "Model catalog",
+        "body": "It refreshes each install's model list at startup and every 24 hours so agents stop calling deprecated models."
+      },
+      {
+        "title": "Five-view dashboard",
+        "body": "Lanes, Fleet, Models, Routing and Settings each have their own URL and update live from an event stream."
+      },
+      {
+        "title": "CLI, HTTP and MCP",
+        "body": "The same lane data is available as a CLI, as HTTP endpoints and as an MCP stdio server."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://mdostal.github.io/heimdall/install.sh | bash",
+      "firstRun": "npm run dev, then open http://localhost:4870"
+    },
+    "repoUrl": "https://github.com/mdostal/heimdall",
+    "pagesUrl": "https://mdostal.github.io/heimdall/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/heimdall/",
+    "prUrl": "https://github.com/mdostal/heimdall/pull/170",
+    "license": "MIT",
+    "logo": "/media/heimdall/logo.svg",
+    "screenshot": "/media/heimdall/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/heimdall/shot-2.webp",
+        "alt": "Heimdall: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/heimdall/shot-3.webp",
+        "alt": "Heimdall: App Lanes Mobile on a phone",
+        "caption": "App Lanes Mobile",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "src": "/media/heimdall/shot-4.webp",
+        "alt": "Heimdall: Pages Mobile on a phone",
+        "caption": "Pages Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Heimdall, App Lanes screen",
+      "before": {
+        "src": "/media/heimdall/before.webp",
+        "alt": "Heimdall App Lanes before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/heimdall/after.webp",
+        "alt": "Heimdall App Lanes after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Lanes page",
+        "before": "One crowded page: complexity 56.6 and 88 controls",
+        "after": "Five views with real URLs; the lanes page is 29.4 with about 33 controls, like for like"
+      },
+      {
+        "title": "Contrast",
+        "before": "16 light and 31 dark failures",
+        "after": "0 and 0 in every theme, enforced by a design-token test"
+      },
+      {
+        "title": "Write feedback",
+        "before": "A refused override silently re-enabled its button",
+        "after": "Overrides, model toggles and theme changes report success or the reason for refusal"
+      },
+      {
+        "title": "Pages landing",
+        "before": "A README-style page: contrast failures 6 light and 6 dark, panel mean 4.21",
+        "after": "A landing page with a one-step install: 0 and 0, panel mean 6.99"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Lanes page complexity, like for like",
+        "before": 56.6,
+        "after": 29.4,
+        "note": "route_compare.py, desktop, 0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 47,
+        "after": 0,
+        "note": "WCAG AA across themes, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score, app",
+        "before": 4.62,
+        "after": 5.93,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Pages contrast failures, phone",
+        "before": 12,
+        "after": 0,
+        "note": "GitHub Pages landing",
+        "better": "lower"
+      }
+    ],
+    "video": "/media/heimdall/demo-720.mp4",
+    "poster": "/media/heimdall/poster.webp"
+  },
+  "human-review": {
+    "label": "Human Review",
+    "tagline": "Review queued agent actions from the approval plugin, UI only",
+    "description": "Human Review is a Level 2, UI-only Pantheon plugin that will show the approval plugin's pending queue, decision history and audit trail. It is a scaffold today: the repo ships the plugin contract, brand tokens and a Pages site with an interactive concept preview on fictional data. It is for operators who need to sign off on held agent actions.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Interactive concept preview",
+        "body": "The Pages site lets you filter, inspect, approve and reject fictional capture records in the browser."
+      },
+      {
+        "title": "Two-step confirm guard",
+        "body": "High-impact sample records need an explicit second confirmation before a verdict is recorded."
+      },
+      {
+        "title": "Undo and keyboard control",
+        "body": "The preview has an undo for the last verdict and j/k/a/r/Esc shortcuts."
+      },
+      {
+        "title": "UI-only boundary",
+        "body": "It keeps no engine state; persistence and quorum rules stay in the approval plugin."
+      },
+      {
+        "title": "Brand tokens and light/dark themes",
+        "body": "W3C design tokens drive the site's CSS variables, with zero contrast failures in both themes and reduced-motion support."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/human-review.git && cd human-review",
+      "firstRun": "python3 -m http.server 7806 --directory docs"
+    },
+    "repoUrl": "https://github.com/mdostal/human-review",
+    "pagesUrl": "https://mdostal.github.io/human-review/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/human-review/",
+    "prUrl": "https://github.com/mdostal/human-review/pull/2",
+    "license": "MIT",
+    "logo": "/media/human-review/logo.svg",
+    "screenshot": "/media/human-review/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/human-review/shot-2.webp",
+        "alt": "Human Review: Dark",
+        "caption": "Dark",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "Human Review, Pages Desktop Dark screen",
+      "before": {
+        "src": "/media/human-review/before.webp",
+        "alt": "Human Review Pages Desktop Dark before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/human-review/after.webp",
+        "alt": "Human Review Pages Desktop Dark after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "25 light and 35 dark failures on the Pages site",
+        "after": "0 and 0 in both themes"
+      },
+      {
+        "title": "Page complexity",
+        "before": "Mean complexity 33.1 on one long screen",
+        "after": "25.4 across 2 states, quickstart flow reachable in 1 step"
+      },
+      {
+        "title": "Logo",
+        "before": "No logo or favicon",
+        "after": "Hand-drawn SVG mark shipped as logo, favicons and apple-touch icon"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Pages contrast failures, desktop",
+        "before": 60,
+        "after": 0,
+        "note": "light + dark, GitHub Pages site",
+        "better": "lower"
+      },
+      {
+        "label": "Pages mean complexity, desktop",
+        "before": 33.1,
+        "after": 25.4,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Pages heaviest screen, phone",
+        "before": 32,
+        "after": 27.1,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score, Pages",
+        "before": 3.94,
+        "after": 6.69,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/human-review/demo-720.mp4",
+    "poster": "/media/human-review/poster.webp"
+  },
+  "mapstack": {
+    "label": "MapStack US",
+    "tagline": "Stack 41 public datasets on one US map and find what matters to you",
+    "description": "MapStack US overlays public datasets such as crime, income, cost of living, air quality and allergy severity on one map of 512 US cities. You pick layers, reorder them, set their opacity and compare cities. It is for anyone choosing where to visit or move, and every layer documents its sources and limits.",
+    "category": "oss-tool",
+    "status": "live",
+    "features": [
+      {
+        "title": "41 data layers",
+        "body": "Datasets for allergies, crime, income, cost of living, air quality and more share one 0 to 100 scale and one map engine."
+      },
+      {
+        "title": "Stack and tune",
+        "body": "Reorder layers, toggle them, set opacity and invert a layer, with numeric 0, 50 and 100 legends."
+      },
+      {
+        "title": "Starter stacks and filters",
+        "body": "Six topic filter pills and preset stacks get you to a useful map without choosing layers one by one."
+      },
+      {
+        "title": "Transparent methodology",
+        "body": "Every layer decomposes into its components and has a plain-language methodology doc."
+      },
+      {
+        "title": "Advanced compare table",
+        "body": "A compact table with numeric and progress-bar cells, a sticky city column and pagination compares cities across layers."
+      },
+      {
+        "title": "MCP server",
+        "body": "Six read-only tools (search_cities, list_datasets, get_layer_value, rank_cities, compare_cities, get_methodology) run locally over stdio."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/mapstack-us.git && cd mapstack-us && pnpm install",
+      "firstRun": "pnpm dev"
+    },
+    "repoUrl": "https://github.com/mdostal/mapstack-us",
+    "pagesUrl": "https://mdostal.github.io/mapstack-us/",
+    "liveUrl": "https://tools.mdostal.com/mapstack/",
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/mapstack-us/",
+    "prUrl": "https://github.com/mdostal/mapstack-us/pull/2",
+    "license": "MIT",
+    "logo": "/media/mapstack/logo.svg",
+    "screenshot": "/media/mapstack/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/mapstack/shot-2.webp",
+        "alt": "MapStack US: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/mapstack/shot-3.webp",
+        "alt": "MapStack US: App Mobile on a phone",
+        "caption": "App Mobile",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "src": "/media/mapstack/shot-4.webp",
+        "alt": "MapStack US: Pages Mobile on a phone",
+        "caption": "Pages Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "MapStack US, App screen",
+      "before": {
+        "src": "/media/mapstack/before.webp",
+        "alt": "MapStack US App before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/mapstack/after.webp",
+        "alt": "MapStack US App after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "209 failures in the app and 12 on Pages",
+        "after": "0 in light and dark, with one shared token system"
+      },
+      {
+        "title": "Advanced table",
+        "before": "Comparison table complexity 59.7",
+        "after": "48.4, with 126 Playwright end-to-end tests still passing"
+      },
+      {
+        "title": "Heatmap speed",
+        "before": "10.40 ms to compute the 512-city canvas heatmap",
+        "after": "3.26 ms (3.19x faster), using Float32Array interpolation and cached clip paths"
+      },
+      {
+        "title": "Pages site",
+        "before": "Panel mean 5.88",
+        "after": "6.94, with a live interactive multi-layer map preview"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 209,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop app",
+        "better": "lower"
+      },
+      {
+        "label": "Common-route complexity, desktop",
+        "before": 36,
+        "after": 33.9,
+        "note": "4 common routes; /advanced 59.7 -> 48.4",
+        "better": "lower"
+      },
+      {
+        "label": "App simulated panel score",
+        "before": 4.98,
+        "after": 5.93,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Pages simulated panel score",
+        "before": 5.88,
+        "after": 6.94,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/mapstack/demo-720.mp4",
+    "poster": "/media/mapstack/poster.webp"
+  },
+  "mercatus-liber": {
+    "label": "Mercatus Liber",
+    "tagline": "A free, open commerce framework you own and run anywhere",
+    "description": "Mercatus Liber is an MIT-licensed, headless commerce framework: an open alternative to Shopify with no per-transaction cut. Every subsystem sits behind a narrow interface, so you can swap the database, CMS, payments or fulfillment provider without touching the rest. Built for developers and small merchants who want to own their store.",
+    "category": "framework",
+    "status": "live",
+    "features": [
+      {
+        "title": "Swap any provider",
+        "body": "Databases, CMS, payments, auth and fulfillment each sit behind a typed interface you can replace with an environment variable."
+      },
+      {
+        "title": "One admin for the whole store",
+        "body": "Manage the catalog, pages, orders, promotions and settings from a single admin, with a sidebar of grouped sections."
+      },
+      {
+        "title": "Agent-ready by default",
+        "body": "An AI agent can search the catalog, fill a cart and hand over a checkout link through the same interfaces people use, over MCP."
+      },
+      {
+        "title": "Ten built-in themes",
+        "body": "Switch a store between ten complete visual identities without touching catalog, cart or CMS code."
+      },
+      {
+        "title": "Sample stores to copy",
+        "body": "Three working storefronts on different backends show how to build on the framework, and run side by side in one app."
+      },
+      {
+        "title": "Scaffold your own store",
+        "body": "The create-store CLI generates a starter project with a manifest and the adapters you pick."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/mercatus-liber.git && cd mercatus-liber && pnpm install",
+      "firstRun": "pnpm --filter @mercatus-liber/reference-storefront dev, then open http://localhost:3000/demo/print-shop"
+    },
+    "repoUrl": "https://github.com/mdostal/mercatus-liber",
+    "pagesUrl": "https://mercatus-liber-docs.vercel.app",
+    "liveUrl": "https://commerce.mdostal.com",
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/mercatus-liber/",
+    "prUrl": "https://github.com/mdostal/mercatus-liber/pull/103",
+    "license": "MIT",
+    "logo": "/media/mercatus-liber/logo.svg",
+    "screenshot": "/media/mercatus-liber/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/mercatus-liber/shot-2.webp",
+        "alt": "Mercatus Liber: Admin Catalog",
+        "caption": "Admin Catalog",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/mercatus-liber/shot-3.webp",
+        "alt": "Mercatus Liber: Landing",
+        "caption": "Landing",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/mercatus-liber/shot-4.webp",
+        "alt": "Mercatus Liber: Docs Home",
+        "caption": "Docs Home",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "Mercatus Liber, Admin Catalog screen",
+      "before": {
+        "src": "/media/mercatus-liber/before.webp",
+        "alt": "Mercatus Liber Admin Catalog before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/mercatus-liber/after.webp",
+        "alt": "Mercatus Liber Admin Catalog after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 21.5,
+        "after": 26.8,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 45.7,
+        "after": 43,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 0,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 3.94,
+        "after": 5.96,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/mercatus-liber/demo-720.mp4",
+    "poster": "/media/mercatus-liber/poster.webp"
+  },
+  "minerva": {
+    "label": "Minerva",
+    "tagline": "Headless idea-to-plan engine that parks on disk and resumes on an answer",
+    "description": "Minerva drives an interactive planning tool one turn at a time in an isolated git workspace. When the tool needs an answer it parks the run on disk and exits, then resumes when a person or an agent replies, even days later. The result is an epic with dependency-tracked stories.",
+    "category": "pantheon",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Park and resume",
+        "body": "A run that needs an answer is saved to disk and the process exits, so nothing sits waiting and a reply can arrive later."
+      },
+      {
+        "title": "Isolated workspaces",
+        "body": "Each run gets its own git workspace and decision thread, so many ideas can be planned in parallel."
+      },
+      {
+        "title": "Plan output",
+        "body": "A finished run returns an approved epic with stories that track their dependencies."
+      },
+      {
+        "title": "Subprocess ABI and MCP",
+        "body": "The same 8 methods run as JSON over stdio or as an MCP server that minerva agent init wires into Claude Code and Codex CLI."
+      },
+      {
+        "title": "Read-only report",
+        "body": "minerva report shows a verdict, parked and stuck runs with their open questions and resume commands, disk use and what needs attention, as text, JSON or one HTML file."
+      },
+      {
+        "title": "Swappable driver",
+        "body": "plugin-hive kickoff and plan are the default, and any tool that fits a small descriptor and turn contract, including a shell program, can replace it."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://mdostal.github.io/minerva/install.sh | bash",
+      "firstRun": "minerva report --html > report.html"
+    },
+    "repoUrl": "https://github.com/mdostal/minerva",
+    "pagesUrl": "https://mdostal.github.io/minerva/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/minerva/",
+    "prUrl": "https://github.com/mdostal/minerva/pull/132",
+    "license": "MIT",
+    "logo": "/media/minerva/logo.svg",
+    "screenshot": "/media/minerva/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/minerva/shot-2.webp",
+        "alt": "Minerva: Report",
+        "caption": "Report",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/minerva/shot-3.webp",
+        "alt": "Minerva: Report Mobile on a phone",
+        "caption": "Report Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Minerva, Landing screen",
+      "before": {
+        "src": "/media/minerva/before.webp",
+        "alt": "Minerva Landing before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/minerva/after.webp",
+        "alt": "Minerva Landing after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Offline report",
+        "before": "A table of instance metadata with parked runs buried below it",
+        "after": "A verdict first (\"2 runs waiting for your answer, 1 stuck\"), then a card per parked run with its question and a resume command"
+      },
+      {
+        "title": "Landing page contrast",
+        "before": "26 light and 7 dark failures",
+        "after": "0 and 0, using muted-text tokens that hold 4.5:1"
+      },
+      {
+        "title": "Landing preview",
+        "before": "No way to see a run park and resume",
+        "after": "An interactive preview: pick an answer and watch the sample run resume"
+      },
+      {
+        "title": "Report dead end",
+        "before": "The report linked nowhere",
+        "after": "It links to the docs, to its own sections and back to the source"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Landing page contrast failures, desktop",
+        "before": 33,
+        "after": 0,
+        "note": "light + dark, WCAG 2 and APCA",
+        "better": "lower"
+      },
+      {
+        "label": "Report dead ends",
+        "before": 1,
+        "after": 0,
+        "note": "screens with no way forward",
+        "better": "lower"
+      },
+      {
+        "label": "Report panel score",
+        "before": 5.06,
+        "after": 6.67,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Landing page panel score",
+        "before": 5.91,
+        "after": 6.8,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/minerva/demo-720.mp4",
+    "poster": "/media/minerva/poster.webp"
+  },
+  "mnemosyne": {
+    "label": "Mnemosyne",
+    "tagline": "Local memory for AI agents: recall with provenance and an impact graph",
+    "description": "Mnemosyne is the memory service of the Pantheon agent layer. Agents write to and recall from one layered memory, and every hit says where it came from. It runs locally with a dashboard, an MCP server and a desktop app.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Recall with provenance",
+        "body": "recall() walks the layers, merges and ranks hits, and stamps each one with its source."
+      },
+      {
+        "title": "Layered memory",
+        "body": "Writes route to a stack from a meta vault down through enterprise, project, graph and vector layers to raw files, and each slot has swappable backends."
+      },
+      {
+        "title": "Impact graph",
+        "body": "A typed graph of depends_on, cites and implements edges, built with Graphify by default and a code-graph fallback."
+      },
+      {
+        "title": "Reviewed personas",
+        "body": "Persona records can be created, seeded and synced, and proposed changes wait for approval before they are written."
+      },
+      {
+        "title": "Local dashboard",
+        "body": "A dashboard at 127.0.0.1:8477/ui has views for search, graph and more, each with its own URL."
+      },
+      {
+        "title": "Agent setup",
+        "body": "mnemosyne agent init registers it as an MCP server with Claude Code and Codex CLI and installs usage skills."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://mdostal.github.io/mnemosyne/install.sh | bash",
+      "firstRun": "mnemosyne agent init"
+    },
+    "repoUrl": "https://github.com/mdostal/mnemosyne",
+    "pagesUrl": "https://mdostal.github.io/mnemosyne/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/mnemosyne/",
+    "prUrl": "https://github.com/mdostal/mnemosyne/pull/83",
+    "license": "MIT",
+    "logo": "/media/mnemosyne/logo.svg",
+    "screenshot": "/media/mnemosyne/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/mnemosyne/shot-2.webp",
+        "alt": "Mnemosyne: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/mnemosyne/shot-3.webp",
+        "alt": "Mnemosyne: App Mobile on a phone",
+        "caption": "App Mobile",
+        "width": 390,
+        "height": 844
+      },
+      {
+        "src": "/media/mnemosyne/shot-4.webp",
+        "alt": "Mnemosyne: Pages Mobile on a phone",
+        "caption": "Pages Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Mnemosyne, App screen",
+      "before": {
+        "src": "/media/mnemosyne/before.webp",
+        "alt": "Mnemosyne App before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/mnemosyne/after.webp",
+        "alt": "Mnemosyne App after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Views and URLs",
+        "before": "One 4,000 px page with anchor-only tabs; the crawler reached 1 of 6 views",
+        "after": "Eight views with real URLs; 6 of 6 reached in one step"
+      },
+      {
+        "title": "Overview page",
+        "before": "Complexity 41.7 with 70 controls",
+        "after": "Complexity 17.8 with about 20 controls, using a health pill, quick recall and linked stat tiles"
+      },
+      {
+        "title": "Search results",
+        "before": "A 9-column table",
+        "after": "Cards with lane, score, source file and collapsible provenance"
+      },
+      {
+        "title": "Install on Pages",
+        "before": "Install flow not found by the crawler",
+        "after": "One step, with copy buttons and a read-the-script note"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Overview screen complexity",
+        "before": 41.7,
+        "after": 17.8,
+        "note": "same route, 0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Controls per dashboard screen",
+        "before": 70,
+        "after": 19.5,
+        "note": "mean, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Site contrast failures",
+        "before": 12,
+        "after": 0,
+        "note": "light + dark, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 4.87,
+        "after": 6.51,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/mnemosyne/demo-720.mp4",
+    "poster": "/media/mnemosyne/poster.webp"
+  },
+  "model-forge": {
+    "label": "model-forge",
+    "tagline": "Turn calipers, photos, and prompts into verified 3D models you own.",
+    "description": "An open-source framework of reusable OpenSCAD modules, caliper-to-STL CLI generators, and automated print and slice preflight checks. Built for makers and small print shops who want repeatable, self-owned parametric parts without black-box CAD lock-in.",
+    "category": "framework",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Caliper-to-Bracket Derivation",
+        "body": "Reads measurements.yaml, applies a 1.75x PLA thickness bump for metal replacements, keeps the bend radius at 0.75x the wall or more, and renders L-brackets via OpenSCAD."
+      },
+      {
+        "title": "Bed-Tiled Parametric Panels",
+        "body": "Converts inch or millimeter cutout specs through lib/model-forge/panel.scad and automatically splits oversized panels across 250 mm print beds."
+      },
+      {
+        "title": "6-Axis Retention & Printability Checks",
+        "body": "Tests mounted assemblies along all six axes for load retention, flat-floor seating, watertightness, overhangs past 45 degrees, and unsupported ledges."
+      },
+      {
+        "title": "G-Code Plate Verification",
+        "body": "Audits sliced .gcode.3mf files for Textured PEI bed temperature, printable bounds, X1C corner keep-out clearance, object counts, and stale STLs."
+      },
+      {
+        "title": "Self-Contained MakerWorld Packager",
+        "body": "Flattens local OpenSCAD use/include dependencies with trimesh parity checks and outputs upload-ready .scad, default.stl, cover.png, and listing docs."
+      },
+      {
+        "title": "Four Released Models",
+        "body": "Customizer-ready OpenSCAD designs for bunk-bed rail accessories, a school supply caddy, a hinged art box and a no-AMS treasure chest (CC BY-NC-SA 4.0)."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/model-forge.git && cd model-forge/pipeline && npm ci && npm test",
+      "firstRun": "node measurement-intake/src/index.js ../projects/furniture-brackets/measurements.yaml"
+    },
+    "repoUrl": "https://github.com/mdostal/model-forge",
+    "pagesUrl": "https://mdostal.github.io/model-forge/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/model-forge/",
+    "prUrl": "https://github.com/mdostal/model-forge/pull/18",
+    "license": "MIT (framework code only; each projects/* folder is licensed by its own LICENSE.md)",
+    "logo": "/media/model-forge/logo.svg",
+    "screenshot": "/media/model-forge/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/model-forge/shot-2.webp",
+        "alt": "model-forge: Preview",
+        "caption": "Preview",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/model-forge/shot-3.webp",
+        "alt": "model-forge: Capabilities",
+        "caption": "Capabilities",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/model-forge/shot-4.webp",
+        "alt": "model-forge: Quickstart",
+        "caption": "Quickstart",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "model-forge, Desktop Dark screen",
+      "before": {
+        "src": "/media/model-forge/before.webp",
+        "alt": "model-forge Desktop Dark before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/model-forge/after.webp",
+        "alt": "model-forge Desktop Dark after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Contrast failures (light)",
+        "before": 16,
+        "after": 0,
+        "note": "16 to 0",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures (dark)",
+        "before": 16,
+        "after": 0,
+        "note": "16 to 0",
+        "better": "lower"
+      },
+      {
+        "label": "Panel overall mean (simulated)",
+        "before": 4.66,
+        "after": 6.71,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Panel lowest persona (simulated)",
+        "before": 3,
+        "after": 5.17,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/model-forge/demo-720.mp4",
+    "poster": "/media/model-forge/poster.webp"
+  },
+  "oss-audit": {
+    "label": "oss-audit",
+    "tagline": "A GO / NO-GO audit for any repo, before you make it public.",
+    "description": "oss-audit reads a git repo's full history and working tree for leaked secrets, hardcoded paths and hosts, committed env files and a missing licence. It answers GO or NO-GO and names the file and line for every blocker. It is for maintainers about to open-source a repo and for teams who gate releases.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Secrets in full history",
+        "body": "Runs gitleaks over every commit, and tells test fixtures apart from real keys."
+      },
+      {
+        "title": "Hardcoded paths and hosts",
+        "body": "Finds home directories, private and carrier-grade NAT addresses and Tailscale names in the working tree, plus your own patterns."
+      },
+      {
+        "title": "Env hygiene",
+        "body": "Flags committed .env files, credentials and private keys, and expects an .env.example instead."
+      },
+      {
+        "title": "OSS readiness",
+        "body": "Checks for a LICENSE, a README with real content and no proprietary markers."
+      },
+      {
+        "title": "Built for CI",
+        "body": "Exit code 0 for GO and 1 for NO-GO, with a JSON report and masked secrets."
+      },
+      {
+        "title": "Local and small",
+        "body": "About 500 lines of bash that make no network calls of their own."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/oss-audit.git",
+      "firstRun": "oss-audit/bin/oss-audit ~/code/my-repo"
+    },
+    "repoUrl": "https://github.com/mdostal/oss-audit",
+    "pagesUrl": "https://mdostal.github.io/oss-audit/",
+    "liveUrl": null,
+    "caseStudyUrl": null,
+    "prUrl": "https://github.com/mdostal/oss-audit/pull/2",
+    "license": "MIT",
+    "logo": "/media/oss-audit/logo.svg",
+    "screenshot": "/media/oss-audit/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/oss-audit/shot-2.webp",
+        "alt": "oss-audit: Card 2 Verdict",
+        "caption": "Card 2 Verdict",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/oss-audit/shot-3.webp",
+        "alt": "oss-audit: Card 3 Quickstart",
+        "caption": "Card 3 Quickstart",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "oss-audit, Home screen",
+      "before": {
+        "src": "/media/oss-audit/before.webp",
+        "alt": "oss-audit Home before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/oss-audit/after.webp",
+        "alt": "oss-audit Home after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Dead-end pages, desktop",
+        "before": 2,
+        "after": 0,
+        "note": "raw JSON pages with no way back",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, phone",
+        "before": 0,
+        "after": 0,
+        "note": "WCAG 2 and APCA, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 6.91,
+        "after": 7.37,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Lowest persona score",
+        "before": 5.83,
+        "after": 5.83,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/oss-audit/demo-720.mp4",
+    "poster": "/media/oss-audit/poster.webp"
+  },
+  "pantheon": {
+    "label": "Pantheon",
+    "tagline": "The agent layer: memory, secrets, routing, planning and review",
+    "category": "pantheon",
+    "description": "Pantheon is the umbrella for the agent tools listed here. Each one runs on its own, and together they give AI agents memory, secrets they never see, health-aware routing, planning and a human review step."
+  },
+  "portunus": {
+    "label": "Portunus",
+    "tagline": "Secret broker: agents use secrets by name, and never see the value",
+    "description": "Portunus sits between your AI agents and the secret vault you already run. An agent asks for a secret by name or metadata, and Portunus injects the value at the point of use, so it never reaches the model's context, logs or tool output. It has a CLI, an MCP server and a local console.",
+    "category": "pantheon",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Boundary-only injection",
+        "body": "The value goes into an env var, a file, subprocess arguments or a 0600 tempfile, and the agent only gets a reference or a path."
+      },
+      {
+        "title": "Resolve by metadata",
+        "body": "Ask for a secret by what it is (provider, project, environment); an ambiguous match is refused and lists candidates."
+      },
+      {
+        "title": "Bring your own vault",
+        "body": "It works with GCP Secret Manager, a local encrypted vault and Chrome's saved logins, and does not store secrets itself."
+      },
+      {
+        "title": "MCP, CLI and console",
+        "body": "An MCP server with 21 tools, a 35-command CLI and a localhost console with a filterable table, vault map and request queue."
+      },
+      {
+        "title": "Tamper-evident audit log",
+        "body": "A hash-chained log keyed by secret name, never value, and portunus verify checks the chain."
+      },
+      {
+        "title": "Per-agent access control",
+        "body": "Opt-in roles narrow what a specific agent can reach, and scopes without a policy stay open."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://mdostal.github.io/portunus/install.sh | bash",
+      "firstRun": "portunus agent status"
+    },
+    "repoUrl": "https://github.com/mdostal/portunus",
+    "pagesUrl": "https://mdostal.github.io/portunus/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/portunus/",
+    "prUrl": "https://github.com/mdostal/portunus/pull/317",
+    "license": "MIT",
+    "screenshot": "/media/portunus/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/portunus/shot-2.webp",
+        "alt": "Portunus: Requests Desktop",
+        "caption": "Requests Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/portunus/shot-3.webp",
+        "alt": "Portunus: Settings Desktop",
+        "caption": "Settings Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/portunus/shot-4.webp",
+        "alt": "Portunus: Console Mobile on a phone",
+        "caption": "Console Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Portunus, Console screen",
+      "before": {
+        "src": "/media/portunus/before.webp",
+        "alt": "Portunus Console before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/portunus/after.webp",
+        "alt": "Portunus Console after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "102 light and 1 dark failure across 12 console states",
+        "after": "0 and 0, from a token generator that refuses any text pair below WCAG AA"
+      },
+      {
+        "title": "Phone layout",
+        "before": "The console rendered 549 px wide on a 390 px screen",
+        "after": "Tabs scroll with an edge fade, rows stack and filters fold into a disclosure"
+      },
+      {
+        "title": "Empty states and copy",
+        "before": "\"(no ... configured)\" stubs",
+        "after": "Sentences that say what to do next, and a one-line explanation at the top of every panel"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 103,
+        "after": 0,
+        "note": "12 console states, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 27.4,
+        "after": 22.2,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Mean screen complexity, phone",
+        "before": 27.3,
+        "after": 20,
+        "note": "390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 4.59,
+        "after": 5.66,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/portunus/demo-720.mp4",
+    "poster": "/media/portunus/poster.webp"
+  },
+  "rolodex": {
+    "label": "Rolodex",
+    "tagline": "A local-first contact manager with an MCP server and Google sync",
+    "description": "Rolodex keeps your contacts, a verdict and next step per person, and a log of every touchpoint in one local SQLite file. It syncs both ways with Google Contacts on your own credentials. Agents can read and update it through an MCP server or a CLI.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Contacts you own",
+        "body": "Everything lives in a local SQLite file you can move and export, with full-text search by name, org, what they do, angle or tag."
+      },
+      {
+        "title": "Verdicts and next steps",
+        "body": "Each contact carries a verdict (strong, watch, referral-only, pass or none) and a next step, and both stay local through a sync."
+      },
+      {
+        "title": "Touchpoint log",
+        "body": "Log calls, emails and meetings against a person and read their history as a timeline."
+      },
+      {
+        "title": "Two-way Google sync",
+        "body": "Pull from or push to Google Contacts through an OAuth flow in your own browser, with the token kept in the OS keychain."
+      },
+      {
+        "title": "MCP server and CLI",
+        "body": "Six MCP tools (upsert, search, followups, log_interaction, sync_google, delete) and a matching rolodex CLI share one code path with the app."
+      },
+      {
+        "title": "Runs locally",
+        "body": "Start it on localhost:4173 with a five-screen setup wizard, or run it as an Electron app (only macOS is launch-tested)."
+      }
+    ],
+    "quickstart": {
+      "install": "npm install",
+      "firstRun": "npm run shell, then open http://localhost:4173 and follow the setup wizard"
+    },
+    "repoUrl": "https://github.com/mdostal/rolodex",
+    "pagesUrl": "https://mdostal.github.io/rolodex/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/rolodex/",
+    "prUrl": "https://github.com/mdostal/rolodex/pull/74",
+    "license": "MIT",
+    "logo": "/media/rolodex/logo.svg",
+    "screenshot": "/media/rolodex/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/rolodex/shot-2.webp",
+        "alt": "Rolodex: Person",
+        "caption": "Person",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/rolodex/shot-3.webp",
+        "alt": "Rolodex: Pages Desktop",
+        "caption": "Pages Desktop",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/rolodex/shot-4.webp",
+        "alt": "Rolodex: Mobile on a phone",
+        "caption": "Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Rolodex, Contacts screen",
+      "before": {
+        "src": "/media/rolodex/before.webp",
+        "alt": "Rolodex Contacts before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/rolodex/after.webp",
+        "alt": "Rolodex Contacts after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Navigation",
+        "before": "Hash routes; the crawler reached 4 of 6 primary flows on desktop and 1 of 6 on phone",
+        "after": "A persistent top bar with real paths; every screen has a URL and all 6 flows are reached"
+      },
+      {
+        "title": "Log a touchpoint",
+        "before": "A hidden \"+ Log interaction\" toggle",
+        "after": "A log form that is open on arrival, with a timeline of past touchpoints below"
+      },
+      {
+        "title": "Add and edit contact",
+        "before": "One 15-field form",
+        "after": "Five essentials up front, with Contact info and Context folded behind summaries"
+      },
+      {
+        "title": "Contrast",
+        "before": "8 app failures and 19 Pages failures across light and dark",
+        "after": "0, with field edges measured at 3:1 or better in both themes"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 8,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop app",
+        "better": "lower"
+      },
+      {
+        "label": "Primary flows the crawler completes on a phone",
+        "before": 1,
+        "after": 6,
+        "note": "of 6, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Complexity of the same screens on arrival",
+        "before": 24.2,
+        "after": 20.7,
+        "note": "list, add, settings; lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 4.71,
+        "after": 6.49,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/rolodex/demo-720.mp4",
+    "poster": "/media/rolodex/poster.webp"
+  },
+  "study-tracker": {
+    "label": "Medical Study Tracker",
+    "tagline": "Rank paid clinical trials by the cash you keep and how fast it arrives",
+    "description": "Medical Study Tracker ranks paid clinical-trial studies by net cash kept after travel and care, how fast the money arrives and how much downtime it costs. You tune the weights and it re-ranks. There are no accounts: your profile stays in your browser.",
+    "category": "oss-tool",
+    "status": "live",
+    "features": [
+      {
+        "title": "Net cash kept",
+        "body": "Pay minus travel and backup care, computed from your own home base and care coverage rather than the headline number."
+      },
+      {
+        "title": "Cash velocity and downtime",
+        "body": "Net pay divided by days until paid, and net pay per day of life committed, so slow or long studies rank lower."
+      },
+      {
+        "title": "Feasibility and eligibility gates",
+        "body": "Studies you cannot do are filtered out first, based on stay length, age, BMI, sex and smoking status."
+      },
+      {
+        "title": "Tunable weights",
+        "body": "Change the weights and the ranking updates, with a top-result card, a ranked list and a table view."
+      },
+      {
+        "title": "Share and export",
+        "body": "Share links carry your profile in the URL fragment so it never reaches a server, and the list exports to CSV."
+      },
+      {
+        "title": "No accounts",
+        "body": "There is no backend or database; profile and application status are saved in your browser's localStorage."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/medical-study-tracker.git && cd medical-study-tracker && npm ci",
+      "firstRun": "npm run dev"
+    },
+    "repoUrl": "https://github.com/mdostal/medical-study-tracker",
+    "pagesUrl": "https://mdostal.github.io/medical-study-tracker/",
+    "liveUrl": "https://tools.mdostal.com/study-tracker/",
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/medical-study-tracker/",
+    "prUrl": "https://github.com/mdostal/medical-study-tracker/pull/3",
+    "license": "MIT",
+    "logo": "/media/study-tracker/logo.svg",
+    "screenshot": "/media/study-tracker/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/study-tracker/shot-2.webp",
+        "alt": "Medical Study Tracker: Applications",
+        "caption": "Applications",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/study-tracker/shot-3.webp",
+        "alt": "Medical Study Tracker: Networks",
+        "caption": "Networks",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/study-tracker/shot-4.webp",
+        "alt": "Medical Study Tracker: Rankings Mobile on a phone",
+        "caption": "Rankings Mobile",
+        "width": 390,
+        "height": 844
+      }
+    ],
+    "beforeAfter": {
+      "label": "Medical Study Tracker, Applications screen",
+      "before": {
+        "src": "/media/study-tracker/before.webp",
+        "alt": "Medical Study Tracker Applications before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/study-tracker/after.webp",
+        "alt": "Medical Study Tracker Applications after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [
+      {
+        "title": "Contrast",
+        "before": "53 light and 9 dark failures on desktop",
+        "after": "0 on every screen in both themes; mean controls per screen 55 to 32"
+      },
+      {
+        "title": "Rankings page",
+        "before": "Mean complexity 30.9 and 2 heavy screens on desktop",
+        "after": "25.2 and 0, with the top result first and Profile, Add study and Planner as dialogs"
+      },
+      {
+        "title": "Identity",
+        "before": "Only the default favicon",
+        "after": "An SVG mark, W3C design tokens and self-hosted Geist"
+      }
+    ],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 30.9,
+        "after": 25.2,
+        "note": "0 to 100, lower is calmer",
+        "better": "lower"
+      },
+      {
+        "label": "Heaviest screen, phone",
+        "before": 53.4,
+        "after": 42.2,
+        "note": "max complexity, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Contrast failures, light + dark",
+        "before": 62,
+        "after": 0,
+        "note": "WCAG 2 and APCA, desktop",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score",
+        "before": 5.26,
+        "after": 6.64,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/study-tracker/demo-720.mp4",
+    "poster": "/media/study-tracker/poster.webp"
+  },
+  "video-utils": {
+    "label": "video-utils",
+    "tagline": "Turn one recording into short, captioned clips from the shell",
+    "description": "video-utils is a set of composable command-line tools for a build-in-public video pipeline. It ingests a recording, asks a reviewer for the best moments, cuts and crops clips, and adds captions. A local read-only dashboard lets creators who live in a terminal check every cut before they publish.",
+    "category": "oss-tool",
+    "status": "cli",
+    "features": [
+      {
+        "title": "Bring in footage",
+        "body": "Pull a Loom share or use a local file and keep metadata and audio beside a link to the original."
+      },
+      {
+        "title": "Find the good parts",
+        "body": "Transcribe locally with Whisper and let Gemini suggest time ranges, or supply your own."
+      },
+      {
+        "title": "Cut for each screen",
+        "body": "Cut a manual range or every suggestion, then center-crop to vertical 9:16 and square 1:1."
+      },
+      {
+        "title": "Add the finishing touches",
+        "body": "Export SRT subtitles or burn them in with libass, and extract thumbnail candidates."
+      },
+      {
+        "title": "Review locally",
+        "body": "A read-only dashboard on 127.0.0.1 shows each recording, its review, suggested ranges and playable clips."
+      },
+      {
+        "title": "Hand off safely",
+        "body": "Back up originals with rclone and send a prepared bundle to Flayr as drafts, or check it first with --dry-run."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/video-utils.git && cd video-utils && bin/video --help",
+      "firstRun": "export VIDEO_WORK=\"$PWD\" && bin/video ingest sample.mp4 demo && bin/video clip sample.mp4 demo 0 3 first-light && bin/video dashboard"
+    },
+    "repoUrl": "https://github.com/mdostal/video-utils",
+    "pagesUrl": "https://mdostal.github.io/video-utils/",
+    "liveUrl": null,
+    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/video-utils/",
+    "prUrl": "https://github.com/mdostal/video-utils/pull/19",
+    "license": "MIT",
+    "logo": "/media/video-utils/logo.svg",
+    "screenshot": "/media/video-utils/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/video-utils/shot-2.webp",
+        "alt": "video-utils: Review",
+        "caption": "Review",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/video-utils/shot-3.webp",
+        "alt": "video-utils: Pages",
+        "caption": "Pages",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "beforeAfter": {
+      "label": "video-utils, Library screen",
+      "before": {
+        "src": "/media/video-utils/before.webp",
+        "alt": "video-utils Library before the overhaul",
+        "width": 1600,
+        "height": 1000
+      },
+      "after": {
+        "src": "/media/video-utils/after.webp",
+        "alt": "video-utils Library after the overhaul",
+        "width": 1600,
+        "height": 1000
+      }
+    },
+    "highlights": [],
+    "metrics": [
+      {
+        "label": "Pages contrast failures, phone",
+        "before": 6,
+        "after": 0,
+        "note": "light and dark, 390 px",
+        "better": "lower"
+      },
+      {
+        "label": "Pages contrast failures, desktop",
+        "before": 36,
+        "after": 0,
+        "note": "light and dark",
+        "better": "lower"
+      },
+      {
+        "label": "Simulated panel score, dashboard",
+        "before": 3.21,
+        "after": 5.95,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      },
+      {
+        "label": "Simulated panel score, Pages",
+        "before": 3.79,
+        "after": 6.1,
+        "note": "30 simulated personas, 1 to 10",
+        "better": "higher"
+      }
+    ],
+    "video": "/media/video-utils/demo-720.mp4",
+    "poster": "/media/video-utils/poster.webp"
+  }
+}

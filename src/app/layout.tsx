@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import "@/vendor/motion-kit.css";
 import { siteConfig } from "@/lib/site-config";
+import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { THEME_KEY } from "@/lib/theme";
+
+// Applies the saved theme before first paint, so a dark choice never flashes light.
+const themeInit = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
 
 const inter = Inter({
   variable: "--font-inter",
@@ -13,13 +20,13 @@ const inter = Inter({
 // (e.g. medical-study-tracker's app/layout.tsx), so there's no ambiguity
 // about how a relative path would resolve.
 
-// favicon.ico + apple-icon.png live in this directory (Next's automatic
-// file-based icon convention) -- both rendered from the same brand mark
-// the old inline data-URI SVG favicon drew, just as a real file now
-// instead of a data URI (which some crawlers/OS icon caches don't handle
-// well, and which had no apple-touch-icon equivalent at all).
+// icon.svg + favicon.ico + apple-icon.png live in this directory (Next's
+// file-based icon convention). All three are rendered from the toolgrid mark
+// in public/brand/toolgrid.svg (a hand-drawn SVG of the hub's existing
+// raster mark), so the tab icon stays crisp at every size.
 export const metadata: Metadata = {
   title: siteConfig.pageTitle,
+  alternates: { canonical: `${siteConfig.siteUrl}/` },
   description: siteConfig.pageDescription,
   openGraph: {
     title: siteConfig.pageTitle,
@@ -46,8 +53,18 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full">{children}</body>
+    <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <SiteHeader />
+        <div className="flex-1">{children}</div>
+        <SiteFooter />
+      </body>
     </html>
   );
 }

@@ -30,6 +30,69 @@
 // next.config.ts itself works fine. Confirmed by a real build failure
 // ("Cannot find module './src/lib/sanity'") with the aliased form.
 import { allToolsQuery, sanityClient, sanityConfigured, sanityImageUrl, type SanityToolDoc } from "./sanity";
+// Local tool-page content (taglines, features, quickstart, case-study
+// highlights, optimized screenshots under /public/media/<mount>/). Generated
+// by scripts/build-tool-content.mjs from each tool's tool-card.json, and the
+// same file scripts/sync-tool-content.mjs upserts into Sanity as drafts. It
+// is a per-field FALLBACK: a value set in Sanity always wins (see mergeContent
+// below), so publishing in Studio stays the way to change a tool page.
+import localContent from "../content/tools.json";
+
+export type ToolCategory = "pantheon" | "oss-tool" | "framework";
+
+export interface ToolImage {
+  src: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+}
+
+export interface ToolHighlight {
+  title: string;
+  before: string;
+  after: string;
+}
+
+/** One sourced before/after figure from the tool's Ariadne case
+ *  (/pantheon/shared/ariadne/cases/<repo>/case.json tiles, resolved through
+ *  that case's numbers.json -- never a hand-typed number). */
+export interface ToolMetric {
+  label: string;
+  before: number;
+  after: number;
+  note?: string;
+  better: "lower" | "higher";
+}
+
+/** One tool's local content entry (src/content/tools.json). */
+export interface LocalToolContent {
+  label?: string;
+  tagline?: string;
+  description?: string;
+  category?: ToolCategory;
+  status?: "live" | "pages-only" | "cli";
+  features?: { title: string; body?: string }[];
+  quickstart?: { install?: string; firstRun?: string };
+  repoUrl?: string | null;
+  pagesUrl?: string | null;
+  /** The tool's own live URL from its card. Only an off-hub URL is used (a
+   *  tools.mdostal.com mount is proxied, and only Sanity can add one). */
+  liveUrl?: string | null;
+  video?: string;
+  poster?: string;
+  /** Leave this tool off the site even if a Sanity doc lists it. */
+  hidden?: boolean;
+  logo?: string;
+  screenshot?: string;
+  gallery?: ToolImage[];
+  beforeAfter?: { label: string; before: ToolImage; after: ToolImage };
+  highlights?: ToolHighlight[];
+  metrics?: ToolMetric[];
+  caseStudyUrl?: string | null;
+  prUrl?: string | null;
+  license?: string;
+}
 
 export interface ToolEntry {
   /** URL path segment under tools.mdostal.com, no leading/trailing slash. */
@@ -71,6 +134,35 @@ export interface ToolEntry {
    * single-purpose tool card -- see src/app/page.tsx. Omitted for every
    * single-purpose tool. */
   components?: { label: string; href: string }[];
+
+  // ---- Tool page (/t/<mount>/) fields. All optional: Sanity first, then
+  // src/content/tools.json, then the page simply leaves that block out. ----
+  /** One plain line, <= 80 chars. Cards show it instead of the description. */
+  tagline?: string;
+  category?: ToolCategory;
+  status?: "live" | "pages-only" | "cli";
+  features?: { title: string; body?: string }[];
+  quickstart?: { install?: string; firstRun?: string };
+  /** 16:9 video URL (Sanity file asset or external URL). */
+  video?: string;
+  /** 9:16 video URL, shown instead of `video` on narrow screens. */
+  videoVertical?: string;
+  /** Video poster; falls back to `screenshot`. */
+  poster?: string;
+  gallery?: ToolImage[];
+  /** Square SVG brand mark served from /public/media/<mount>/ (local). */
+  logo?: string;
+  beforeAfter?: LocalToolContent["beforeAfter"];
+  highlights?: ToolHighlight[];
+  metrics?: ToolMetric[];
+  caseStudyUrl?: string;
+  prUrl?: string;
+  license?: string;
+  /** Where "Open app" goes: the proxied /<mount>/ for a live mount, or the
+   *  tool's own off-hub deployment (e.g. Mercatus Liber). Unset otherwise. */
+  liveUrl?: string;
+  /** Listed from local content only (no published, visible Sanity doc yet). */
+  localOnly?: boolean;
 }
 
 const FALLBACK_TOOLS: ToolEntry[] = [
@@ -133,6 +225,71 @@ const FALLBACK_TOOLS: ToolEntry[] = [
   },
 ];
 
+const LOCAL = localContent as Record<string, LocalToolContent>;
+
+/** Mount segments the hub itself serves; a tool can never take one, or its
+ *  rewrite would shadow the hub's own pages (see next.config.ts). */
+export const RESERVED_MOUNTS = new Set(["t", "media", "brand", "api", "_next", "sitemap.xml", "robots.txt"]);
+
+/** README fragments pasted into a description by the repo crawler (a code
+ *  fence, an <img> tag, a badge row) are not card copy -- treat them as unset
+ *  so the curated local text shows instead. */
+export function isUsableText(text: string | undefined | null): text is string {
+  if (!text || !text.trim()) return false;
+  return !/^\s*(```|<|\[!\[|!\[)/.test(text) && !/```|<img\b|\]\(https?:/.test(text);
+}
+
+const pick = <T,>(a: T | undefined | null, b: T | undefined | null): T | undefined =>
+  (Array.isArray(a) ? a.length > 0 : a !== undefined && a !== null && a !== "") ? (a as T) : (b ?? undefined);
+
+/** Field-by-field merge: the Sanity value wins whenever it is set. */
+function mergeContent(source: ToolEntry): ToolEntry {
+  const tool = { ...source, liveUrl: source.live ? `/${source.mount}/` : source.liveUrl };
+  const local = LOCAL[tool.mount];
+  if (!local) return tool;
+  return {
+    ...tool,
+    label: pick(tool.label, local.label) ?? tool.label,
+    description: isUsableText(tool.description) ? tool.description : (local.description ?? ""),
+    repoUrl: pick(tool.repoUrl, local.repoUrl) ?? "",
+    pagesUrl: pick(tool.pagesUrl, local.pagesUrl),
+    liveUrl: tool.liveUrl ?? offHub(local.liveUrl),
+    video: pick(tool.video, local.video),
+    poster: pick(tool.poster, local.poster),
+    screenshot: pick(tool.screenshot, local.screenshot),
+    tagline: pick(tool.tagline, local.tagline),
+    category: pick(tool.category, local.category),
+    status: pick(tool.status, local.status),
+    features: pick(tool.features, local.features),
+    quickstart: tool.quickstart?.install || tool.quickstart?.firstRun ? tool.quickstart : local.quickstart,
+    gallery: pick(tool.gallery, local.gallery),
+    logo: pick(tool.logo, local.logo),
+    beforeAfter: local.beforeAfter,
+    highlights: local.highlights,
+    metrics: local.metrics,
+    caseStudyUrl: pick(tool.caseStudyUrl, local.caseStudyUrl),
+    prUrl: local.prUrl ?? undefined,
+    license: pick(tool.license, local.license),
+  };
+}
+
+const offHub = (url?: string | null) => (url && /^https:\/\//.test(url) && !/^https:\/\/tools\.mdostal\.com\//.test(url) ? url : undefined);
+
+/** A tool that exists only in local content (no published Sanity doc yet, or
+ *  only a hidden crawler suggestion) is still listed, with its own page.
+ *  It is never `live`: only Sanity adds a proxied mount (see next.config.ts). */
+function fromLocalOnly(mount: string, local: LocalToolContent): ToolEntry {
+  return mergeContent({
+    mount,
+    label: local.label ?? mount,
+    description: local.description ?? "",
+    originUrl: "",
+    repoUrl: local.repoUrl ?? "",
+    live: false,
+    localOnly: true,
+  });
+}
+
 function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
   return {
     mount: doc.mount,
@@ -151,6 +308,24 @@ function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
     // as screenshot above.
     icon: doc.icon ? sanityImageUrl(doc.icon, 96) : undefined,
     components: doc.components && doc.components.length > 0 ? doc.components : undefined,
+    liveUrl: doc.live ? `/${doc.mount}/` : undefined,
+    tagline: doc.tagline || undefined,
+    category: (doc.category as ToolCategory) || undefined,
+    features: doc.features && doc.features.length > 0 ? doc.features : undefined,
+    quickstart: doc.quickstart || undefined,
+    video: doc.video || undefined,
+    videoVertical: doc.videoVertical || undefined,
+    poster: doc.poster ? sanityImageUrl(doc.poster, 1600) : undefined,
+    gallery:
+      doc.gallery && doc.gallery.length > 0
+        ? doc.gallery.map((img) => ({
+            src: sanityImageUrl(img, 1600),
+            alt: img.alt || `${doc.label} screenshot`,
+            caption: img.caption,
+          }))
+        : undefined,
+    caseStudyUrl: doc.caseStudyUrl || undefined,
+    license: doc.license || undefined,
   };
 }
 
@@ -162,6 +337,26 @@ function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
  * neither call site needs its own try/catch.
  */
 export async function getTools(): Promise<ToolEntry[]> {
+  const source = (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount));
+  const known = new Set(source.map((t) => t.mount));
+  // Visibility: every published, visible Sanity doc, plus every tool in the
+  // curated local list (src/content/tools.json) -- including tools whose only
+  // Sanity doc is a hidden crawler suggestion. A local entry marked hidden
+  // keeps a tool off the site either way (hermes-chat, withdrawn).
+  const extra = Object.entries(LOCAL)
+    .filter(([mount, local]) => !known.has(mount) && !RESERVED_MOUNTS.has(mount) && !local.hidden)
+    .map(([mount, local]) => fromLocalOnly(mount, local));
+  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden);
+}
+
+/** The routing view for next.config.ts's rewrites: exactly what Sanity (or
+ *  FALLBACK_TOOLS) says, with NO local-content merge, so a tool-page fallback
+ *  can never add or change a proxied mount. Reserved hub paths are dropped. */
+export async function getRoutingTools(): Promise<ToolEntry[]> {
+  return (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount));
+}
+
+async function getSourceTools(): Promise<ToolEntry[]> {
   if (!sanityConfigured || !sanityClient) return FALLBACK_TOOLS;
   try {
     const docs = await sanityClient.fetch<SanityToolDoc[]>(
@@ -174,4 +369,13 @@ export async function getTools(): Promise<ToolEntry[]> {
   } catch {
     return FALLBACK_TOOLS;
   }
+}
+
+/** Every tool with a page: every listed tool has one. */
+export async function getToolPages(): Promise<ToolEntry[]> {
+  return getTools();
+}
+
+export async function getTool(mount: string): Promise<ToolEntry | undefined> {
+  return (await getToolPages()).find((t) => t.mount === mount);
 }

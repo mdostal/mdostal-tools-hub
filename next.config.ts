@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { getTools } from "@/lib/tools";
+import { getRoutingTools } from "@/lib/tools";
 
 /**
  * Multi-zone router: each LIVE tool's mount path is proxied to its own
@@ -52,7 +52,10 @@ const nextConfig: NextConfig = {
   // depends on a no-slash URL.
   trailingSlash: true,
   async rewrites() {
-    const tools = await getTools();
+    // getRoutingTools(), not getTools(): routing follows Sanity alone (no
+    // local tool-page content merged in), and never claims a hub-owned
+    // path such as /t/<mount>/ (the per-tool pages) or /media/.
+    const tools = await getRoutingTools();
     const liveRewrites = tools.filter((t) => t.live).flatMap((tool) => [
       { source: `/${tool.mount}`, destination: `${tool.originUrl}/${tool.mount}` },
       { source: `/${tool.mount}/:path*`, destination: `${tool.originUrl}/${tool.mount}/:path*` },
