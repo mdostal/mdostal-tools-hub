@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site-config";
+import ThemeToggle from "./ThemeToggle";
 
 /** Sticky header: the toolgrid mark + wordmark home link, and the sibling-site
  *  links. Wraps instead of colliding on a 390px phone. */
@@ -12,8 +13,9 @@ export default function SiteHeader() {
           <img src="/brand/toolgrid-tile.svg" alt="" width={28} height={28} className="h-7 w-7 transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] motion-safe:group-hover:rotate-[-6deg]" />
           <span className="font-mono text-sm font-semibold tracking-tight text-foreground">{siteConfig.siteName}</span>
         </Link>
+        <div className="flex flex-wrap items-center gap-1">
         {siteConfig.navLinks.length > 0 && (
-          <nav aria-label="Sibling sites" className="flex items-center gap-1 text-sm">
+          <nav aria-label="Sibling sites" className="flex flex-wrap items-center gap-1 text-sm">
             {siteConfig.navLinks.map((link) => (
               <a
                 key={link.url}
@@ -25,6 +27,8 @@ export default function SiteHeader() {
             ))}
           </nav>
         )}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

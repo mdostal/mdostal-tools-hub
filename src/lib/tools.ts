@@ -76,6 +76,13 @@ export interface LocalToolContent {
   quickstart?: { install?: string; firstRun?: string };
   repoUrl?: string | null;
   pagesUrl?: string | null;
+  /** The tool's own live URL from its card. Only an off-hub URL is used (a
+   *  tools.mdostal.com mount is proxied, and only Sanity can add one). */
+  liveUrl?: string | null;
+  video?: string;
+  poster?: string;
+  /** Leave this tool off the site even if a Sanity doc lists it. */
+  hidden?: boolean;
   logo?: string;
   screenshot?: string;
   gallery?: ToolImage[];
@@ -151,8 +158,11 @@ export interface ToolEntry {
   caseStudyUrl?: string;
   prUrl?: string;
   license?: string;
-  /** Has a tool page but no published Sanity doc yet, so no landing card. */
-  pageOnly?: boolean;
+  /** Where "Open app" goes: the proxied /<mount>/ for a live mount, or the
+   *  tool's own off-hub deployment (e.g. Mercatus Liber). Unset otherwise. */
+  liveUrl?: string;
+  /** Listed from local content only (no published, visible Sanity doc yet). */
+  localOnly?: boolean;
 }
 
 const FALLBACK_TOOLS: ToolEntry[] = [
@@ -233,7 +243,8 @@ const pick = <T,>(a: T | undefined | null, b: T | undefined | null): T | undefin
   (Array.isArray(a) ? a.length > 0 : a !== undefined && a !== null && a !== "") ? (a as T) : (b ?? undefined);
 
 /** Field-by-field merge: the Sanity value wins whenever it is set. */
-function mergeContent(tool: ToolEntry): ToolEntry {
+function mergeContent(source: ToolEntry): ToolEntry {
+  const tool = { ...source, liveUrl: source.live ? `/${source.mount}/` : source.liveUrl };
   const local = LOCAL[tool.mount];
   if (!local) return tool;
   return {
@@ -242,6 +253,9 @@ function mergeContent(tool: ToolEntry): ToolEntry {
     description: isUsableText(tool.description) ? tool.description : (local.description ?? ""),
     repoUrl: pick(tool.repoUrl, local.repoUrl) ?? "",
     pagesUrl: pick(tool.pagesUrl, local.pagesUrl),
+    liveUrl: tool.liveUrl ?? offHub(local.liveUrl),
+    video: pick(tool.video, local.video),
+    poster: pick(tool.poster, local.poster),
     screenshot: pick(tool.screenshot, local.screenshot),
     tagline: pick(tool.tagline, local.tagline),
     category: pick(tool.category, local.category),
@@ -259,8 +273,11 @@ function mergeContent(tool: ToolEntry): ToolEntry {
   };
 }
 
-/** A tool that exists only in local content (e.g. one whose Sanity doc is
- *  still an unpublished draft) still gets a page, but no landing card. */
+const offHub = (url?: string | null) => (url && /^https:\/\//.test(url) && !/^https:\/\/tools\.mdostal\.com\//.test(url) ? url : undefined);
+
+/** A tool that exists only in local content (no published Sanity doc yet, or
+ *  only a hidden crawler suggestion) is still listed, with its own page.
+ *  It is never `live`: only Sanity adds a proxied mount (see next.config.ts). */
 function fromLocalOnly(mount: string, local: LocalToolContent): ToolEntry {
   return mergeContent({
     mount,
@@ -268,8 +285,8 @@ function fromLocalOnly(mount: string, local: LocalToolContent): ToolEntry {
     description: local.description ?? "",
     originUrl: "",
     repoUrl: local.repoUrl ?? "",
-    live: local.status === "live",
-    pageOnly: true,
+    live: false,
+    localOnly: true,
   });
 }
 
@@ -291,6 +308,7 @@ function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
     // as screenshot above.
     icon: doc.icon ? sanityImageUrl(doc.icon, 96) : undefined,
     components: doc.components && doc.components.length > 0 ? doc.components : undefined,
+    liveUrl: doc.live ? `/${doc.mount}/` : undefined,
     tagline: doc.tagline || undefined,
     category: (doc.category as ToolCategory) || undefined,
     features: doc.features && doc.features.length > 0 ? doc.features : undefined,
@@ -319,7 +337,16 @@ function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
  * neither call site needs its own try/catch.
  */
 export async function getTools(): Promise<ToolEntry[]> {
-  return (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount)).map(mergeContent);
+  const source = (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount));
+  const known = new Set(source.map((t) => t.mount));
+  // Visibility: every published, visible Sanity doc, plus every tool in the
+  // curated local list (src/content/tools.json) -- including tools whose only
+  // Sanity doc is a hidden crawler suggestion. A local entry marked hidden
+  // keeps a tool off the site either way (hermes-chat, withdrawn).
+  const extra = Object.entries(LOCAL)
+    .filter(([mount, local]) => !known.has(mount) && !RESERVED_MOUNTS.has(mount) && !local.hidden)
+    .map(([mount, local]) => fromLocalOnly(mount, local));
+  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden);
 }
 
 /** The routing view for next.config.ts's rewrites: exactly what Sanity (or
@@ -344,14 +371,9 @@ async function getSourceTools(): Promise<ToolEntry[]> {
   }
 }
 
-/** Every tool with a page: all of getTools(), plus local-only content. */
+/** Every tool with a page: every listed tool has one. */
 export async function getToolPages(): Promise<ToolEntry[]> {
-  const tools = await getTools();
-  const known = new Set(tools.map((t) => t.mount));
-  const extra = Object.entries(LOCAL)
-    .filter(([mount]) => !known.has(mount) && !RESERVED_MOUNTS.has(mount))
-    .map(([mount, local]) => fromLocalOnly(mount, local));
-  return [...tools, ...extra];
+  return getTools();
 }
 
 export async function getTool(mount: string): Promise<ToolEntry | undefined> {

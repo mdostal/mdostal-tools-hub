@@ -7,25 +7,54 @@
 Built by [Mathew Dostal](https://mdostal.com) — fractional CTO, Dostal Technology.
 <!-- /shared:byline -->
 
-The router behind **tools.mdostal.com**. A minimal Next.js app whose only job
-is to (1) list every live tool as a directory landing page, and (2) proxy
-each tool's mount path to its own independently-deployed Vercel project,
-using [Vercel's multi-zone pattern](https://vercel.com/docs/multi-tenant/multi-zones) —
-so `mdostal.com`'s own site, and each tool's own repo/deploy pipeline, stay
-completely independent of this one.
+**tools.mdostal.com lists every tool Mathew Dostal ships, with a page for each one, and serves the live apps under one domain.**
+
+![The tools.mdostal.com landing page](docs/landing.png)
+
+It's a small Next.js app with three jobs:
+
+1. **Directory.** The landing page groups every tool into live apps, the Pantheon agent layer, and open-source tools and frameworks.
+2. **Tool pages.** Each tool has a page at `/t/<mount>/` with features, a quickstart, a demo video or screenshots, Ariadne before/after numbers from its UI overhaul, and links to the source, site and case study.
+3. **Router.** Each live tool's mount path is proxied to its own Vercel project, using [Vercel's multi-zone pattern](https://vercel.com/docs/multi-tenant/multi-zones). `mdostal.com` and every tool keep their own repo and deploy pipeline.
+
+## Quickstart
+
+```sh
+pnpm install
+cp .env.example .env.local   # optional: NEXT_PUBLIC_SANITY_PROJECT_ID etc. Without it the site uses the built-in fallback list
+pnpm dev                     # http://localhost:3000
+```
+
+`pnpm lint`, `pnpm exec tsc --noEmit` and `pnpm build` are the checks.
+
+## Where the content comes from
+
+- **Sanity** (the `tool` type in the personal-site Studio, project `dafshiq1`, dataset `production`) is the source of truth. A published value always wins, field by field.
+- **[`src/content/tools.json`](src/content/tools.json)** is the curated local list: tagline, features, quickstart, screenshots, video, case-study link and before/after numbers for each tool. It fills any field Sanity leaves empty.
+  - Every tool in it is listed, including tools whose only Sanity doc is still a hidden crawler suggestion. An entry with `"hidden": true` keeps a tool off the site.
+  - It also gives each tool its page media under `public/media/<mount>/`.
+- **Routing** comes from Sanity alone (or the built-in fallback list), never from `tools.json`. Only a published Sanity doc can add a proxied mount. The mounts `t`, `media`, `brand`, `api` and `_next` are reserved.
+
+### Scripts
+
+- [`scripts/build-tool-content.mjs`](scripts/build-tool-content.mjs) rebuilds `tools.json` and `public/media/` from each tool's `tool-card.json`, its Ariadne case (`case.json` and `numbers.json`, so every number on a page is sourced) and its demo video. Videos are transcoded to 720p H.264, about 1 MB each. It needs ImageMagick 7 and ffmpeg.
+  ```sh
+  node scripts/build-tool-content.mjs --cards <case-studies dir> --cases <ariadne cases dir> --videos <videos dir>
+  ```
+- [`scripts/sync-tool-content.mjs`](scripts/sync-tool-content.mjs) copies the same fields into Sanity **as drafts only**. The dry run is the default; add `--write` to write. Publishing stays a human step in Studio.
 
 ## How a tool gets added
 
-1. The tool ships as its own repo + Vercel project (e.g.
+1. The tool ships as its own repo, plus a Vercel project if it's a live app (e.g.
    [`allergy-locator`](https://github.com/mdostal/allergy-locator),
    [`mapstack-us`](https://github.com/mdostal/mapstack-us)).
-2. Its own `next.config.ts` sets `basePath` to its intended mount path
-   (e.g. `/allergy-locator`) — this is what makes its internal links and
-   `/_next/*` asset requests resolve correctly once mounted under this hub.
-3. Add one entry to [`src/lib/tools.ts`](src/lib/tools.ts) with `live: true`
-   once step 2 is verified working end-to-end. This single file drives both
-   the landing-page listing and the `next.config.ts` rewrites — nothing
-   else needs to change.
+2. A live app's own `next.config.ts` sets `basePath` to its mount path
+   (e.g. `/allergy-locator`), so its internal links and `/_next/*` assets
+   resolve once mounted under this hub.
+3. Publish a `tool` doc in Studio (label, mount, description, origin URL, repo URL;
+   `live: true` once step 2 works end to end). The next build or revalidation picks it up
+   in both the listing and the rewrites. For a full tool page, add its card to
+   `tools.json` with `build-tool-content.mjs`, or fill the "Tool page" fields in Studio.
 
 [`scripts/crawl-github-repos.mjs`](scripts/crawl-github-repos.mjs) automates
 step 1's discovery, and runs on its own daily via

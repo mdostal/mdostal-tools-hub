@@ -7,8 +7,8 @@ export default function ToolLogo({ tool, size = 40, className = "" }: { tool: To
   const box = `shrink-0 overflow-hidden rounded-[22%] border border-border bg-surface-2 ${className}`;
   if (tool.logo) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- static SVG, no optimizer needed
-      <img src={tool.logo} alt="" width={size} height={size} className={`${box} object-contain p-[12%]`} style={{ width: size, height: size }} />
+      // eslint-disable-next-line @next/next/no-img-element -- static SVG, no optimizer needed. Padding in px: a % padding resolves against the card's width, not the mark's.
+      <img src={tool.logo} alt="" width={size} height={size} className={`${box} object-contain`} style={{ width: size, height: size, padding: Math.round(size * 0.12) }} />
     );
   }
   if (tool.icon) {

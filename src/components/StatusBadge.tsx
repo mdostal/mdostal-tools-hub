@@ -1,8 +1,9 @@
 import type { ToolEntry } from "@/lib/tools";
 
-export function toolStatus(tool: ToolEntry): { key: "live" | "pages" | "cli" | "source"; label: string } {
-  if (tool.live) return { key: "live", label: "Live app" };
-  if (tool.pagesUrl) return { key: "pages", label: "Site + source" };
+export function toolStatus(tool: ToolEntry): { key: "live" | "pages" | "cli" | "source" | "private"; label: string } {
+  if (tool.liveUrl) return { key: "live", label: "Live app" };
+  if (!tool.repoUrl && !tool.pagesUrl) return { key: "private", label: "Private beta" };
+  if (tool.pagesUrl) return { key: "pages", label: tool.status === "cli" ? "CLI + site" : "Site + source" };
   if (tool.status === "cli") return { key: "cli", label: "CLI" };
   return { key: "source", label: "Source only" };
 }
@@ -12,7 +13,7 @@ export default function StatusBadge({ tool, className = "" }: { tool: ToolEntry;
   const s = toolStatus(tool);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-foreground ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-surface-2 px-2.5 py-0.5 text-xs font-medium text-foreground ${className}`}
     >
       {s.key === "live" ? (
         <span className="relative flex h-2 w-2" aria-hidden>

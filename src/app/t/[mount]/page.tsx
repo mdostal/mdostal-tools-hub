@@ -29,6 +29,19 @@ type Props = { params: Promise<{ mount: string }> };
 const abs = (src?: string) => (!src ? undefined : src.startsWith("http") ? src : `${siteConfig.siteUrl}${src}`);
 const pageUrl = (tool: ToolEntry) => `${siteConfig.siteUrl}/t/${tool.mount}/`;
 const summary = (tool: ToolEntry) => tool.tagline || tool.description;
+/** True when the description only restates the tagline (most of its words are the tagline's). */
+const restates = (tool: ToolEntry) => {
+  const words = (t?: string) => new Set((t || "").toLowerCase().match(/[a-z0-9]+/g) || []);
+  const tag = words(tool.tagline);
+  const desc = words(tool.description);
+  if (!tag.size || !desc.size) return false;
+  return [...desc].filter((w) => tag.has(w)).length / desc.size >= 0.7;
+};
+/** The SPDX id at the start of the license string ("MIT (framework code only ...)" -> "MIT"); none for UNLICENSED. */
+const spdx = (tool: ToolEntry) => {
+  const id = tool.license?.match(/^[A-Za-z0-9.+-]+/)?.[0];
+  return id && id !== "UNLICENSED" ? id : undefined;
+};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const tool = await getTool((await params).mount);
@@ -62,13 +75,13 @@ function jsonLd(tool: ToolEntry) {
     description: tool.description || summary(tool),
     url,
     applicationCategory: "DeveloperApplication",
-    operatingSystem: tool.live ? "Web browser" : "Linux, macOS, Windows",
+    operatingSystem: tool.liveUrl ? "Web browser" : "Linux, macOS, Windows",
     isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     author: { "@type": "Person", name: siteConfig.ownerName, url: siteConfig.ownerUrl || undefined },
     image: abs(tool.poster || tool.screenshot),
     screenshot: tool.gallery?.map((g) => abs(g.src)),
-    license: tool.license ? `https://spdx.org/licenses/${tool.license}.html` : undefined,
+    license: spdx(tool) ? `https://spdx.org/licenses/${spdx(tool)}.html` : undefined,
     sameAs: [tool.repoUrl, tool.pagesUrl].filter(Boolean),
     featureList: tool.features?.map((f) => f.title),
   };
@@ -113,8 +126,8 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
   const secondary = `${btn} border border-border-strong text-foreground hover:border-foreground`;
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {tool.live ? (
-        <a href={`/${tool.mount}/`} className={primary}>
+      {tool.liveUrl ? (
+        <a href={tool.liveUrl} className={primary}>
           Open {tool.label} <span aria-hidden>↗</span>
         </a>
       ) : tool.pagesUrl ? (
@@ -123,7 +136,7 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
         </a>
       ) : null}
       {tool.repoUrl ? (
-        <a href={tool.repoUrl} className={tool.live || tool.pagesUrl ? secondary : primary}>
+        <a href={tool.repoUrl} className={tool.liveUrl || tool.pagesUrl ? secondary : primary}>
           Source on GitHub
         </a>
       ) : null}
@@ -161,14 +174,29 @@ export default async function ToolPage({ params }: Props) {
   const prev = all[(index - 1 + all.length) % all.length];
   const next = all[(index + 1) % all.length];
   const m = tool.metrics;
+  const pages = new Set(all.map((t) => t.mount));
 
   const links = [
-    tool.live && { label: "Live app", href: `/${tool.mount}/`, note: `tools.mdostal.com/${tool.mount}/` },
+    tool.liveUrl && {
+      label: "Live app",
+      href: tool.liveUrl,
+      note: tool.liveUrl.startsWith("/") ? `tools.mdostal.com${tool.liveUrl}` : tool.liveUrl.replace(/^https?:\/\//, ""),
+    },
     tool.pagesUrl && { label: "Project site", href: tool.pagesUrl, note: tool.pagesUrl.replace(/^https?:\/\//, "") },
     tool.repoUrl && { label: "Source code", href: tool.repoUrl, note: tool.repoUrl.replace(/^https?:\/\//, "") },
     tool.caseStudyUrl && { label: "UI case study", href: tool.caseStudyUrl, note: "Ariadne before/after measurements" },
     tool.prUrl && { label: "Overhaul pull request", href: tool.prUrl, note: tool.prUrl.replace(/^https:\/\/github\.com\//, "") },
   ].filter(Boolean) as { label: string; href: string; note: string }[];
+
+  // "On this page": one chip per section the page actually has.
+  const sections = [
+    tool.features?.length && { id: "features", label: "Features" },
+    tool.components?.length && { id: "inside", label: "Inside" },
+    (tool.quickstart?.install || tool.quickstart?.firstRun) && { id: "quickstart", label: "Quickstart" },
+    (tool.beforeAfter || tool.highlights?.length) && { id: "overhaul", label: "Before and after" },
+    tool.gallery?.length && { id: "gallery", label: "Gallery" },
+    links.length > 0 && { id: "links", label: "Links" },
+  ].filter(Boolean) as { id: string; label: string }[];
 
   return (
     <main id="main" className="mx-auto w-full max-w-6xl px-5 sm:px-6">
@@ -189,25 +217,47 @@ export default async function ToolPage({ params }: Props) {
       </nav>
 
       <header className="grid gap-10 pb-12 pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
-        <div>
+        <div className="page-enter">
           <div className="flex items-center gap-4">
             <ToolLogo tool={tool} size={56} />
             <div className="flex flex-wrap gap-2">
               <StatusBadge tool={tool} />
-              {tool.license ? (
-                <span className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted">{tool.license}</span>
+              {spdx(tool) ? (
+                <span title={tool.license} className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted">
+                  {spdx(tool)}
+                </span>
               ) : null}
             </div>
           </div>
-          <h1 className="mt-5 text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">{tool.label}</h1>
-          {tool.tagline ? <p className="mt-3 text-xl leading-snug text-foreground/90">{tool.tagline}</p> : null}
-          {tool.description ? <p className="mt-4 max-w-prose leading-relaxed text-muted">{tool.description}</p> : null}
-          <div className="mt-7">
+          <h1 style={{ "--enter-i": 1 } as React.CSSProperties} className="mt-5 text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">{tool.label}</h1>
+          {tool.tagline ? <p style={{ "--enter-i": 2 } as React.CSSProperties} className="mt-3 text-xl leading-snug text-foreground/90">{tool.tagline}</p> : null}
+          {tool.description && !restates(tool) ? <p style={{ "--enter-i": 3 } as React.CSSProperties} className="mt-4 max-w-prose leading-relaxed text-muted">{tool.description}</p> : null}
+          <div style={{ "--enter-i": 4 } as React.CSSProperties} className="mt-7">
             <PrimaryActions tool={tool} />
+            {!tool.repoUrl && !tool.pagesUrl ? (
+              <p className="mt-4 max-w-prose text-sm text-muted">The source is private for now. The screens here use demo data.</p>
+            ) : null}
           </div>
         </div>
         <ToolMedia tool={tool} />
       </header>
+
+      {sections.length > 2 && (
+        <nav aria-label="On this page" className="-mx-5 overflow-x-auto border-t border-border px-5 py-4 sm:mx-0 sm:px-0">
+          <ul className="flex gap-2 text-sm">
+            {sections.map((sct) => (
+              <li key={sct.id} className="shrink-0">
+                <a
+                  href={`#${sct.id}`}
+                  className="inline-flex min-h-11 items-center rounded-full border border-border px-4 font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
+                >
+                  {sct.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {tool.features && tool.features.length > 0 && (
         <section aria-labelledby="features" className="border-t border-border py-14">
@@ -234,7 +284,7 @@ export default async function ToolPage({ params }: Props) {
           <ul className="flex flex-wrap gap-2">
             {tool.components.map((c) => (
               <li key={c.href}>
-                <a href={c.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent-text">
+                <a href={!tool.live && pages.has(c.href.replace(/^\/|\/$/g, "")) ? `/t/${c.href.replace(/^\/|\/$/g, "")}/` : c.href} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent-text">
                   {c.label}
                 </a>
               </li>
@@ -248,7 +298,7 @@ export default async function ToolPage({ params }: Props) {
           <SectionHeading id="quickstart" kicker="Run it">
             Quickstart
           </SectionHeading>
-          <ol className="grid max-w-3xl gap-5">
+          <ol className="grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-5">
             {tool.quickstart.install ? (
               <li>
                 <p className="mb-2 text-sm font-medium text-foreground">1. Install</p>
@@ -308,7 +358,7 @@ export default async function ToolPage({ params }: Props) {
           <ul className="grid gap-4 sm:grid-cols-2">
             {tool.gallery.map((g) => (
               <li key={g.src}>
-                <figure className="m-0">
+                <figure className={`m-0 ${g.width && g.height && g.height > g.width ? "mx-auto max-w-[260px]" : ""}`}>
                   <div
                     className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
                     style={{ aspectRatio: g.width && g.height ? `${g.width} / ${g.height}` : "16 / 10" }}

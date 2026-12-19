@@ -12,8 +12,14 @@
  *
  * Fields written: tagline, category, features, quickstart, caseStudyUrl,
  * license -- plus description, but only when the current one is README
- * residue (a code fence, an <img>, a badge row). Video, vertical video,
- * poster and gallery are left alone (they come from the separate render job).
+ * residue (a code fence, an <img>, a badge row). Also, only where the base doc
+ * lacks them: repoUrl, and pagesUrl when it is a github.io project site (a
+ * published pagesUrl on a non-live tool adds a /<mount> proxy, see the hub's
+ * next.config.ts; github.io sites are built for that). A tool the hub lists
+ * whose doc is hidden (a crawler suggestion) gets hidden: false, so publishing
+ * the draft lists it. `live` is never set: a proxied live mount needs an
+ * originUrl with a matching basePath, which only a person can confirm.
+ * Video, vertical video, poster and gallery are left alone.
  *
  * For each tool in tools.json it finds the doc by mount (slug), preferring
  * the existing draft as the base, else copies the published doc into a new
@@ -72,6 +78,9 @@ function desired(entry, base) {
   if (entry.caseStudyUrl) out.caseStudyUrl = entry.caseStudyUrl;
   if (entry.license) out.license = entry.license;
   if (entry.description && isJunk(base?.description)) out.description = entry.description;
+  if (entry.repoUrl && !base?.repoUrl) out.repoUrl = entry.repoUrl;
+  if (entry.pagesUrl && !base?.pagesUrl && /^https:\/\/[a-z0-9-]+\.github\.io\//.test(entry.pagesUrl)) out.pagesUrl = entry.pagesUrl;
+  if (base?.hidden) out.hidden = false;
   return out;
 }
 
@@ -113,6 +122,7 @@ if (DUPES) {
 // ---------- plan ----------
 const plan = [];
 for (const [mount, entry] of Object.entries(content).sort()) {
+  if (entry.hidden) continue;
   const list = byMount.get(mount) || [];
   // Prefer the doc that is visible on the site: non-hidden, then the one with a draft.
   const published = list.filter((d) => !d._id.startsWith("drafts.")).sort((a, b) => Number(Boolean(a.hidden)) - Number(Boolean(b.hidden)));
@@ -175,7 +185,7 @@ if (WRITE) {
         description: e.description,
         repoUrl: e.repoUrl || undefined,
         pagesUrl: e.pagesUrl || undefined,
-        live: e.status === "live",
+        live: false,
         hidden: false,
       });
     }
