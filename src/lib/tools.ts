@@ -346,7 +346,14 @@ export async function getTools(): Promise<ToolEntry[]> {
   const extra = Object.entries(LOCAL)
     .filter(([mount, local]) => !known.has(mount) && !RESERVED_MOUNTS.has(mount) && !local.hidden)
     .map(([mount, local]) => fromLocalOnly(mount, local));
-  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden);
+  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden).map(typeset);
+}
+
+/** Card and page copy is typed in plain text: a spaced double hyphen reads as
+ *  a dash, so show it as one. The stored text is left as written. */
+const dash = (text: string | undefined) => text?.replace(/ -- /g, " \u2013 ");
+function typeset(tool: ToolEntry): ToolEntry {
+  return { ...tool, description: dash(tool.description) ?? "", tagline: dash(tool.tagline) };
 }
 
 /** The routing view for next.config.ts's rewrites: exactly what Sanity (or

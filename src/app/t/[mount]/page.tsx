@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { getTool, getToolPages, type ToolEntry } from "@/lib/tools";
@@ -151,6 +152,27 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
   );
 }
 
+/** Split gallery shots into balanced rows: about 3 landscape-widths per row,
+ *  each shot placed by where its middle falls, so rows come out even
+ *  (5 shots -> 2 + 3, landscape + phone -> one row). */
+function galleryRows(gallery: NonNullable<ToolEntry["gallery"]>) {
+  const items = gallery.map((g) => {
+    const w = g.width || 1600;
+    const h = g.height || 1000;
+    return { ...g, w, h, ratio: w / h };
+  });
+  const total = items.reduce((a, g) => a + g.ratio, 0);
+  const count = Math.max(1, Math.round(total / 3.2));
+  const target = total / count;
+  const rows: (typeof items)[] = Array.from({ length: count }, () => []);
+  let seen = 0;
+  for (const g of items) {
+    rows[Math.min(count - 1, Math.floor((seen + g.ratio / 2) / target))].push(g);
+    seen += g.ratio;
+  }
+  return rows.filter((row) => row.length > 0);
+}
+
 function Metric({ label, before, after, better, note }: { label: string; before: number; after: number; better: "lower" | "higher"; note?: string }) {
   const improved = better === "lower" ? after < before : after > before;
   return (
@@ -162,7 +184,12 @@ function Metric({ label, before, after, better, note }: { label: string; before:
         <span className="sr-only">to</span>
         <span className={`text-2xl font-semibold ${improved ? "text-foreground" : "text-muted"}`}>{after}</span>
       </p>
-      <p className="mt-1 text-[0.8125rem] text-muted">{note || (better === "lower" ? "lower is better" : "higher is better")}</p>
+      {/* Say which way it went in words: an arrow and a bigger number read as a win even when the number got worse. */}
+      <p className="mt-1 text-[0.8125rem] text-muted">
+        <span className="font-medium text-foreground">{after === before ? "Unchanged" : improved ? "Better" : "Worse"}</span>
+        {", "}
+        {note || (better === "lower" ? "lower is better" : "higher is better")}
+      </p>
     </div>
   );
 }
@@ -321,24 +348,37 @@ export default async function ToolPage({ params }: Props) {
           <SectionHeading id="gallery" kicker="Screens">
             Gallery
           </SectionHeading>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {tool.gallery.map((g) => (
-              <li key={g.src}>
-                <figure className={`m-0 ${g.width && g.height && g.height > g.width ? "mx-auto max-w-[260px]" : ""}`}>
-                  <a
-                    href={g.src}
-                    data-mk-viewer
-                    data-mk-label="View larger"
-                    className="mk-door relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
-                    style={{ aspectRatio: g.width && g.height ? `${g.width} / ${g.height}` : "16 / 10" }}
+          {/* Justified rows from 640px: items in a row share one height and take
+              widths in proportion to their aspect ratio, so phone and desktop
+              shots sit side by side with no empty cell. Rows stop at 520px tall. */}
+          <div className="flex flex-col gap-6">
+            {galleryRows(tool.gallery).map((row, r) => (
+              <div
+                key={r}
+                className="mx-auto flex w-full flex-col gap-6 sm:max-w-[calc(var(--sum)*520px)] sm:flex-row sm:items-start sm:gap-4"
+                style={{ "--sum": row.reduce((a, g) => a + g.ratio, 0) } as CSSProperties}
+              >
+                {row.map((g) => (
+                  <figure
+                    key={g.src}
+                    className={`m-0 min-w-0 sm:mx-0 sm:max-w-none sm:[flex:var(--r)_1_0%] ${g.ratio < 1 ? "mx-auto w-full max-w-[260px]" : ""}`}
+                    style={{ "--r": g.ratio } as CSSProperties}
                   >
-                    <Image src={g.src} alt={g.alt} width={g.width || 1600} height={g.height || 1000} sizes="(min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover object-top" />
-                  </a>
-                  {g.caption ? <figcaption className="mt-2 text-sm text-muted">{g.caption}</figcaption> : null}
-                </figure>
-              </li>
+                    <a
+                      href={g.src}
+                      data-mk-viewer
+                      data-mk-label="View larger"
+                      className="mk-door relative block overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
+                      style={{ aspectRatio: `${g.w} / ${g.h}` }}
+                    >
+                      <Image src={g.src} alt={g.alt} width={g.w} height={g.h} sizes="(min-width: 640px) 60vw, 100vw" className="h-full w-full object-cover object-top" />
+                    </a>
+                    {g.caption ? <figcaption className="mt-2 text-sm text-muted">{g.caption}</figcaption> : null}
+                  </figure>
+                ))}
+              </div>
             ))}
-          </ul>
+          </div>
           <GalleryViewer />
         </section>
       )}

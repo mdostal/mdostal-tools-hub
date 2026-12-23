@@ -134,6 +134,13 @@ html {
   --mk-sweep-fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
   --mk-sweep-ink: var(--foreground);
 }
+/* The kit's bounce settles in 380 ms; the house budget for an interaction is
+   320 ms, so the same spring runs in 320 here (the 70 ms press is unchanged). */
+@media (hover: hover) and (pointer: fine) {
+  .mk-bounce:hover {
+    transition: transform 320ms var(--mk-spring), box-shadow 200ms var(--mk-ease-out);
+  }
+}
 /* Cards are not focusable themselves (their title link is): show the thread
    when that link has keyboard focus. */
 .mk-thread-edge:has(.card-link:focus-visible)::before {
