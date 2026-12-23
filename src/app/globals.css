@@ -118,8 +118,10 @@ html {
 
 /* motion-kit tokens fitted to the brand. The thread (card edge, nav line) is
    the accent; the solid buttons' bounce shadow is an accent glow; the chips'
-   fill sweep is a quiet accent tint, the outline buttons' sweep the full accent. */
-:root {
+   fill sweep is a quiet accent tint, the outline buttons' sweep the full accent.
+   :root:root because motion-kit.css (imported after this file) sets its own
+   defaults on :root, which would otherwise win. */
+:root:root {
   --mk-fast: var(--dur-fast);
   --mk-base: var(--dur-base);
   --mk-slow: var(--dur-slow);
@@ -135,10 +137,15 @@ html {
   --mk-sweep-ink: var(--foreground);
 }
 /* The kit's bounce settles in 380 ms; the house budget for an interaction is
-   320 ms, so the same spring runs in 320 here (the 70 ms press is unchanged). */
-@media (hover: hover) and (pointer: fine) {
-  .mk-bounce:hover {
+   320 ms, so the same spring runs in 320 here. motion-kit.css loads after this
+   file, hence the html:not(...) weight; it also keeps the kit's reduced-motion
+   switch in charge, and the 70 ms press is restated so it still wins. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .mk-bounce:hover {
     transition: transform 320ms var(--mk-spring), box-shadow 200ms var(--mk-ease-out);
+  }
+  html:not([data-motion="reduce"]) .mk-bounce:hover:active {
+    transition-duration: 70ms;
   }
 }
 /* Cards are not focusable themselves (their title link is): show the thread
