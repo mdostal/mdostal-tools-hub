@@ -11,6 +11,7 @@ import CopyCommand from "@/components/CopyCommand";
 import BeforeAfter from "@/components/BeforeAfter";
 import GalleryViewer from "@/components/GalleryViewer";
 import SectionSpy from "@/components/SectionSpy";
+import { openLabel } from "@/components/OpenLabel";
 
 /**
  * One page per tool at /t/<mount>/ -- a path no proxied mount can take
@@ -70,12 +71,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function jsonLd(tool: ToolEntry) {
   const url = pageUrl(tool);
+  // url: what /<mount>/ opens (the app, its site or its repo); this page is its About.
+  const opens = tool.open && tool.open.kind !== "about" ? `${siteConfig.siteUrl}${tool.open.open}` : url;
   const app: Record<string, unknown> = {
     "@type": "SoftwareApplication",
     "@id": `${url}#software`,
     name: tool.label,
     description: tool.description || summary(tool),
-    url,
+    url: opens,
+    mainEntityOfPage: url,
     applicationCategory: "DeveloperApplication",
     operatingSystem: tool.liveUrl ? "Web browser" : "Linux, macOS, Windows",
     isAccessibleForFree: true,
@@ -127,23 +131,24 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
   const btn = "inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-4 text-sm font-semibold";
   const primary = `${btn} mk-bounce bg-accent text-on-accent`;
   const secondary = `${btn} mk-sweep border border-border-strong text-foreground`;
+  // Open is always /<mount>/ (this page is the About, /t/<mount>/), labelled
+  // for what it opens: the app, the Pages site, or the repo (src/lib/routes.ts).
+  const kind = tool.open?.kind;
+  const label = openLabel(kind);
   return (
     <div className="flex flex-wrap items-center gap-3">
-      {tool.liveUrl ? (
-        <a href={tool.liveUrl} className={primary}>
-          Open {tool.label} <span aria-hidden>↗</span>
-        </a>
-      ) : tool.pagesUrl ? (
-        <a href={tool.pagesUrl} className={primary}>
-          Visit the {tool.label} site <span aria-hidden>↗</span>
+      {label && tool.open ? (
+        <a href={tool.open.open} className={primary}>
+          {label}
+          <span className="sr-only"> {tool.label}</span> <span aria-hidden>↗</span>
         </a>
       ) : null}
-      {tool.repoUrl ? (
-        <a href={tool.repoUrl} className={tool.liveUrl || tool.pagesUrl ? secondary : primary}>
+      {tool.repoUrl && kind !== "repo" ? (
+        <a href={tool.repoUrl} className={label ? secondary : primary}>
           Source on GitHub
         </a>
       ) : null}
-      {tool.liveUrl && tool.pagesUrl ? (
+      {kind === "app" && tool.pagesUrl ? (
         <a href={tool.pagesUrl} className="mk-link-thread inline-flex min-h-11 items-center px-1 text-sm font-medium text-foreground">
           Project site <span aria-hidden className="ml-1">↗</span>
         </a>

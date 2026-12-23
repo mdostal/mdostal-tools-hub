@@ -1,0 +1,70 @@
+[
+  {
+    "mount": "allergy-locator",
+    "live": true,
+    "originUrl": "https://allergy-locator.vercel.app"
+  },
+  {
+    "mount": "mapstack",
+    "live": true,
+    "originUrl": "https://mapstack-us.vercel.app"
+  },
+  {
+    "mount": "framework",
+    "live": true,
+    "originUrl": "https://drone-hub-rust.vercel.app"
+  },
+  {
+    "mount": "study-tracker",
+    "live": true,
+    "originUrl": "https://medical-study-tracker-seven.vercel.app"
+  },
+  {
+    "mount": "coin-finder",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/coin-finder/"
+  },
+  {
+    "mount": "gigradar",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/gigradar/"
+  },
+  {
+    "mount": "rolodex",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/rolodex/"
+  },
+  {
+    "mount": "portunus",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/portunus/"
+  },
+  {
+    "mount": "auriga",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/auriga/"
+  },
+  {
+    "mount": "heimdall",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/heimdall/"
+  },
+  {
+    "mount": "minerva",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/minerva/"
+  },
+  {
+    "mount": "mnemosyne",
+    "live": false,
+    "originUrl": "",
+    "pagesUrl": "https://mdostal.github.io/mnemosyne/"
+  }
+]

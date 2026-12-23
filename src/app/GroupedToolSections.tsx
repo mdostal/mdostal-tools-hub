@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { ToolEntry } from "@/lib/tools";
 import ToolLogo from "@/components/ToolLogo";
 import StatusBadge, { toolStatus } from "@/components/StatusBadge";
+import { openLabel } from "@/components/OpenLabel";
 
 export const toolPageHref = (tool: ToolEntry) => `/t/${tool.mount}/`;
 
@@ -13,18 +14,45 @@ const filterText = (tool: ToolEntry) =>
     .join(" ")
     .toLowerCase();
 
-function SourceLink({ tool }: { tool: ToolEntry }) {
-  if (!tool.repoUrl) return null;
+/** Every card says the same two things: About (the hub's page, /t/<mount>/)
+ *  and Open (/<mount>/, labelled for what it opens; see src/lib/routes.ts). */
+const textLink = "card-raise inline-flex min-h-11 items-center rounded-md px-2 text-sm font-medium";
+
+function AboutLink({ tool }: { tool: ToolEntry }) {
+  return (
+    <a href={toolPageHref(tool)} className={`${textLink} text-foreground`}>
+      <span className="mk-link-thread">About</span>
+      <span className="sr-only"> {tool.label}</span>
+    </a>
+  );
+}
+
+function OpenLink({ tool }: { tool: ToolEntry }) {
+  const label = openLabel(tool.open?.kind);
+  if (!label || !tool.open) return null;
+  return (
+    <a href={tool.open.open} className={`${textLink} gap-1 text-accent-text`}>
+      <span className="mk-link-thread">{label}</span>
+      <span className="sr-only"> {tool.label}</span>
+      <span aria-hidden>↗</span>
+    </a>
+  );
+}
+
+function SourceLink({ tool, iconOnly = false }: { tool: ToolEntry; iconOnly?: boolean }) {
+  // Open already goes to the repo for a source-only tool: no second link there.
+  if (!tool.repoUrl || tool.open?.kind === "repo") return null;
   return (
     <a
       href={tool.repoUrl}
       aria-label={`${tool.label} source on GitHub`}
-      className="card-raise inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-muted transition-colors hover:text-foreground"
+      title={iconOnly ? "Source on GitHub" : undefined}
+      className={`card-raise inline-flex min-h-11 items-center gap-1.5 rounded-md text-sm text-muted transition-colors hover:text-foreground ${iconOnly ? "min-w-11 justify-center" : "px-2"}`}
     >
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden fill="currentColor">
         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
       </svg>
-      Source
+      {iconOnly ? null : "Source"}
     </a>
   );
 }
@@ -39,8 +67,8 @@ export function liveSpans(n: number): number[] {
 }
 const SPAN: Record<number, string> = { 2: "lg:col-span-2", 3: "lg:col-span-3", 6: "lg:col-span-6" };
 
-/** Large card for a live app: real screenshot, name, pitch, and two actions --
- *  open the app (proxied /<mount>/) or read its page (the whole card). */
+/** Large card for a live app: real screenshot, name, pitch, and the actions --
+ *  Open app (/<mount>/), About (its page; the whole card too) and Source. */
 function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number; span: number; last: boolean }) {
   return (
     <article
@@ -76,11 +104,12 @@ function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number;
         <p className="text-[0.9375rem] leading-relaxed text-muted [overflow-wrap:anywhere]">{pitch(tool)}</p>
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <a
-            href={tool.liveUrl}
+            href={tool.open?.open ?? tool.liveUrl}
             className="mk-bounce card-raise inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-on-accent transition-[filter] duration-[var(--dur-fast)] hover:brightness-110"
           >
             Open app<span className="sr-only"> {tool.label}</span> <span aria-hidden>↗</span>
           </a>
+          <AboutLink tool={tool} />
           <SourceLink tool={tool} />
         </div>
       </div>
@@ -90,7 +119,7 @@ function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number;
 
 /** Compact card for everything that isn't a live app: a screenshot strip
  *  (from 640px), mark, name, pitch and what you can do with it; the whole
- *  card opens the tool page, Source stays one click away. */
+ *  card opens the tool page; About, Open and Source sit along the bottom. */
 function CompactCard({ tool, index }: { tool: ToolEntry; index: number }) {
   const shot = tool.screenshot || tool.poster;
   return (
@@ -115,9 +144,15 @@ function CompactCard({ tool, index }: { tool: ToolEntry; index: number }) {
           </h3>
         </div>
         <p className="text-[0.9375rem] leading-relaxed text-muted [overflow-wrap:anywhere]">{pitch(tool)}</p>
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-auto flex flex-col items-start gap-2">
           <StatusBadge tool={tool} />
-          <SourceLink tool={tool} />
+          <div className="-mx-2 flex w-[calc(100%+1rem)] flex-wrap items-center gap-x-1">
+            <AboutLink tool={tool} />
+            <OpenLink tool={tool} />
+            <span className="ml-auto">
+              <SourceLink tool={tool} iconOnly />
+            </span>
+          </div>
         </div>
       </div>
     </article>

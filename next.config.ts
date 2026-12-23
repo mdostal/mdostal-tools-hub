@@ -1,12 +1,14 @@
 import type { NextConfig } from "next";
 import { getRoutingTools } from "@/lib/tools";
+import { buildRouting } from "@/lib/routes";
 
 /**
  * Multi-zone router: each LIVE tool's mount path is proxied to its own
  * independently-deployed Vercel project (see lib/tools.ts). A tool only
- * gets a rewrite once its origin app actually ships basePath support
- * matching its mount -- until then it stays a "coming soon" card on the
- * landing page instead of a route that would 404 or render broken assets.
+ * gets the app rewrite once its origin app actually ships basePath support
+ * matching its mount; until then /<mount>/ opens its GitHub Pages site, its
+ * repo or its hub page instead (see rewrites()/redirects() below), never a
+ * route that 404s or renders broken assets.
  *
  * getTools() fetches the tool list from Sanity (personal-site's "tool"
  * document type) at BUILD time, falling back to a static snapshot if
@@ -51,62 +53,25 @@ const nextConfig: NextConfig = {
   // pages included), which is fine here -- the app has no page that itself
   // depends on a no-slash URL.
   trailingSlash: true,
+  // Every listed tool has /t/<mount>/ (About, the hub's page) and /<mount>/
+  // (Open). src/lib/routes.ts decides what Open is -- proxied live app,
+  // redirect to an off-hub app, proxied GitHub Pages site, redirect to the
+  // public repo, or back to /t/<mount>/ -- and tests/routes.test.mjs checks
+  // the table: both routes for every tool, no catch-all, reserved hub paths
+  // never shadowed, each mount in exactly one of the two lists.
+  //
+  // What the old two-tier comments here recorded still holds, now in
+  // routes.ts: pagesUrl is normalised to exactly one trailing slash; a Pages
+  // repo whose case differs from the mount gets its own case-exact entry; a
+  // bare github.io domain never becomes a /:path* catch-all (it is not a
+  // project site, so it gets no rewrite at all); live and Pages are mutually
+  // exclusive (one route per mount). Redirects are temporary (307) so a tool
+  // can move up a tier -- e.g. gain a Pages site -- without stale caches.
   async rewrites() {
-    // getRoutingTools(), not getTools(): routing follows Sanity alone (no
-    // local tool-page content merged in), and never claims a hub-owned
-    // path such as /t/<mount>/ (the per-tool pages) or /media/.
-    const tools = await getRoutingTools();
-    const liveRewrites = tools.filter((t) => t.live).flatMap((tool) => [
-      { source: `/${tool.mount}`, destination: `${tool.originUrl}/${tool.mount}` },
-      { source: `/${tool.mount}/:path*`, destination: `${tool.originUrl}/${tool.mount}/:path*` },
-    ]);
-    // Second tier: a tool that isn't live yet but has a real GitHub Pages
-    // site (tool.pagesUrl) gets proxied there instead of falling through to
-    // a 404 or staying stuck behind the "Download latest release" button --
-    // see .pHive/epics/tool-routing-and-grouping/docs/design-discussion.md
-    // §3 part A. Mutually exclusive with liveRewrites by construction (the
-    // `!t.live` filter mirrors the `t.live` filter above), so a tool is
-    // never in both tiers.
-    //
-    // Two fixes vs. the naive version of this, both load-bearing (not
-    // polish -- see design-discussion.md §4):
-    //   1. pagesBase normalizes tool.pagesUrl's trailing slash(es) instead
-    //      of trusting stored formatting -- pagesUrl is a plain `url` field
-    //      in Sanity with no pattern validation, so a future hand-entered
-    //      value without a trailing slash would otherwise produce a
-    //      slash-missing destination.
-    //   2. The third rewrite entry is keyed on the Pages URL's OWN real
-    //      path segment (new URL(pagesUrl).pathname), not just our
-    //      lowercased tool.mount. scripts/crawl-github-repos.mjs's
-    //      slugify() always lowercases the repo name into `mount`, but
-    //      GitHub Pages preserves exact repo-name case -- so a mixed-case
-    //      repo's own proxied page would request its assets against the
-    //      real-case path, which a lowercase-only rewrite table would
-    //      silently 404. Harmless no-op duplicate for today's all-lowercase
-    //      fallback tools (coin-finder, gigradar, rolodex); load-bearing
-    //      the moment a mixed-case repo (e.g. iosDiceRoller) is unhidden.
-    const pagesRewrites = tools
-      .filter((t) => !t.live && t.pagesUrl)
-      .flatMap((tool) => {
-        const pagesBase = tool.pagesUrl!.replace(/\/+$/, "") + "/";
-        const pagesPath = new URL(pagesBase).pathname;
-        const entries = [
-          { source: `/${tool.mount}`, destination: pagesBase },
-          { source: `/${tool.mount}/:path*`, destination: `${pagesBase}:path*` },
-        ];
-        // A bare-domain pagesUrl (no path segment, e.g. "https://x.github.io")
-        // resolves pagesPath to "/" -- registering a third entry in that case
-        // would produce a `/:path*` catch-all rewrite that shadows every
-        // route on the entire site. The first two entries above already
-        // provide working routing for the no-sub-path case; the third entry
-        // only exists to handle a mismatched-case *sub-path* segment (see
-        // comment above), which doesn't apply when there's no sub-path.
-        if (pagesPath !== "/") {
-          entries.push({ source: `${pagesPath}:path*`, destination: `${pagesBase}:path*` });
-        }
-        return entries;
-      });
-    return [...liveRewrites, ...pagesRewrites];
+    return buildRouting(await getRoutingTools()).rewrites;
+  },
+  async redirects() {
+    return buildRouting(await getRoutingTools()).redirects;
   },
 };
 
