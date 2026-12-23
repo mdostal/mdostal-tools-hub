@@ -61,7 +61,7 @@ export default async function Home() {
                   <li key={g.id}>
                     <a
                       href={`#${g.id}`}
-                      className="chip inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 font-medium text-foreground transition-colors hover:border-border-strong"
+                      className="chip mk-sweep inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-surface px-4 font-medium text-foreground"
                     >
                       {chipLabel[g.id] ?? g.title}
                       <span className="font-mono text-[0.8125rem] text-muted">{g.tools.length}</span>

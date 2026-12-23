@@ -39,7 +39,7 @@ export default function CopyCommand({ command, label }: { command: string; label
         aria-label={`Copy ${label} command`}
         className="flex min-h-11 min-w-20 shrink-0 items-center justify-center gap-1.5 border-l border-border px-3 text-[0.8125rem] font-medium text-muted transition-colors hover:bg-surface hover:text-foreground"
       >
-        <span aria-hidden className={`transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${copied ? "motion-safe:scale-110 text-ok" : ""}`}>
+        <span aria-hidden className={`transition-transform duration-[var(--dur-base)] ease-[var(--ease-out)] ${copied ? "motion-safe:scale-105 text-ok" : ""}`}>
           {copied ? "✓" : "⧉"}
         </span>
         {copied === "copied" ? "Copied" : copied === "selected" ? "Selected" : "Copy"}

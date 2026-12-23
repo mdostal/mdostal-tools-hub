@@ -47,7 +47,7 @@ function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number;
       data-reveal
       data-tool={filterText(tool)}
       style={{ "--reveal-i": index % 3 } as React.CSSProperties}
-      className={`${SPAN[span] ?? ""} ${last ? "sm:max-lg:col-span-2" : ""} group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-card)] transition-[border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong`}
+      className={`${SPAN[span] ?? ""} ${last ? "sm:max-lg:col-span-2" : ""} mk-thread-edge group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface shadow-[var(--shadow-card)] transition-[border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong`}
     >
       <div className={`relative aspect-[2/1] w-full overflow-hidden border-b border-border bg-surface-2 ${span === 2 ? "lg:aspect-[16/10]" : ""}`}>
         {tool.screenshot ? (
@@ -68,7 +68,7 @@ function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number;
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <ToolLogo tool={tool} size={32} />
           <h3 className="text-lg font-semibold tracking-tight text-foreground">
-            <a href={toolPageHref(tool)} className="card-link rounded-sm">
+            <a href={toolPageHref(tool)} data-mk-morph suppressHydrationWarning className="card-link rounded-sm">
               {tool.label}
             </a>
           </h3>
@@ -77,7 +77,7 @@ function LiveCard({ tool, index, span, last }: { tool: ToolEntry; index: number;
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <a
             href={tool.liveUrl}
-            className="btn-solid card-raise inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-on-accent transition-[filter] duration-[var(--dur-fast)] hover:brightness-110"
+            className="mk-bounce card-raise inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] bg-accent px-4 text-sm font-semibold text-on-accent transition-[filter] duration-[var(--dur-fast)] hover:brightness-110"
           >
             Open app<span className="sr-only"> {tool.label}</span> <span aria-hidden>↗</span>
           </a>
@@ -98,7 +98,7 @@ function CompactCard({ tool, index }: { tool: ToolEntry; index: number }) {
       data-reveal
       data-tool={filterText(tool)}
       style={{ "--reveal-i": index % 3 } as React.CSSProperties}
-      className="group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition-[border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong"
+      className="mk-thread-edge group relative flex flex-col overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface transition-[border-color] duration-[var(--dur-base)] ease-[var(--ease-out)] hover:border-border-strong"
     >
       {shot ? (
         <div className="relative hidden aspect-[3/1] w-full overflow-hidden border-b border-border bg-surface-2 sm:block">
@@ -109,7 +109,7 @@ function CompactCard({ tool, index }: { tool: ToolEntry; index: number }) {
         <div className="flex items-center gap-3">
           <ToolLogo tool={tool} size={36} />
           <h3 className="text-base font-semibold tracking-tight text-foreground">
-            <a href={toolPageHref(tool)} className="card-link rounded-sm">
+            <a href={toolPageHref(tool)} data-mk-morph suppressHydrationWarning className="card-link rounded-sm">
               {tool.label}
             </a>
           </h3>
@@ -128,13 +128,13 @@ function CompactCard({ tool, index }: { tool: ToolEntry; index: number }) {
  *  run, so it gets the family's story and its own page, not a status. */
 export function UmbrellaCard({ tool, members }: { tool: ToolEntry; members: ToolEntry[] }) {
   return (
-    <article data-tool-lead={`${tool.label} ${tool.tagline ?? ""} ${tool.description} pantheon agent`.toLowerCase()} className="group relative col-span-full flex flex-col gap-4 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface p-6 transition-[border-color] duration-[var(--dur-base)] hover:border-border-strong sm:flex-row sm:items-center sm:gap-8">
+    <article data-tool-lead={`${tool.label} ${tool.tagline ?? ""} ${tool.description} pantheon agent`.toLowerCase()} className="mk-thread-edge group relative col-span-full flex flex-col gap-4 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface p-6 transition-[border-color] duration-[var(--dur-base)] hover:border-border-strong sm:flex-row sm:items-center sm:gap-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_120%_at_0%_0%,color-mix(in_srgb,var(--accent)_10%,transparent),transparent_70%)]" />
       <div className="relative flex items-center gap-4 sm:w-64 sm:shrink-0">
         <ToolLogo tool={tool} size={48} />
         <div>
           <h3 className="text-lg font-semibold tracking-tight text-foreground">
-            <a href={toolPageHref(tool)} className="card-link rounded-sm">
+            <a href={toolPageHref(tool)} data-mk-morph suppressHydrationWarning className="card-link rounded-sm">
               {tool.label}
             </a>
           </h3>

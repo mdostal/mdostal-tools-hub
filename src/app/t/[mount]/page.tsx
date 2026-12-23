@@ -8,6 +8,8 @@ import StatusBadge from "@/components/StatusBadge";
 import ToolMedia from "@/components/ToolMedia";
 import CopyCommand from "@/components/CopyCommand";
 import BeforeAfter from "@/components/BeforeAfter";
+import GalleryViewer from "@/components/GalleryViewer";
+import SectionSpy from "@/components/SectionSpy";
 
 /**
  * One page per tool at /t/<mount>/ -- a path no proxied mount can take
@@ -112,7 +114,7 @@ function SectionHeading({ id, kicker, children }: { id: string; kicker: string; 
   return (
     <div className="mb-6">
       <p className="font-mono text-[0.8125rem] uppercase tracking-[0.14em] text-accent-text">{kicker}</p>
-      <h2 id={id} className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
+      <h2 id={id} className="mt-1 scroll-mt-10 text-2xl font-semibold tracking-tight text-foreground">
         {children}
       </h2>
     </div>
@@ -120,9 +122,10 @@ function SectionHeading({ id, kicker, children }: { id: string; kicker: string; 
 }
 
 function PrimaryActions({ tool }: { tool: ToolEntry }) {
-  const btn = "inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-4 text-sm font-semibold transition-[filter,transform,border-color] duration-[var(--dur-fast)] active:scale-[0.98]";
-  const primary = `${btn} bg-accent text-on-accent hover:brightness-110`;
-  const secondary = `${btn} border border-border-strong text-foreground hover:border-foreground`;
+  // House motion picks: bounce on the solid button, fill sweep with a light press on the outline one.
+  const btn = "inline-flex min-h-11 items-center gap-1.5 rounded-[var(--radius-md)] px-4 text-sm font-semibold";
+  const primary = `${btn} mk-bounce bg-accent text-on-accent`;
+  const secondary = `${btn} mk-sweep border border-border-strong text-foreground`;
   return (
     <div className="flex flex-wrap items-center gap-3">
       {tool.liveUrl ? (
@@ -137,6 +140,11 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
       {tool.repoUrl ? (
         <a href={tool.repoUrl} className={tool.liveUrl || tool.pagesUrl ? secondary : primary}>
           Source on GitHub
+        </a>
+      ) : null}
+      {tool.liveUrl && tool.pagesUrl ? (
+        <a href={tool.pagesUrl} className="mk-link-thread inline-flex min-h-11 items-center px-1 text-sm font-medium text-foreground">
+          Project site <span aria-hidden className="ml-1">↗</span>
         </a>
       ) : null}
     </div>
@@ -170,17 +178,13 @@ export default async function ToolPage({ params }: Props) {
   const m = tool.metrics;
   const pages = new Set(all.map((t) => t.mount));
 
-  const links = [
-    tool.liveUrl && {
-      label: "Live app",
-      href: tool.liveUrl,
-      note: tool.liveUrl.startsWith("/") ? `tools.mdostal.com${tool.liveUrl}` : tool.liveUrl.replace(/^https?:\/\//, ""),
-    },
-    tool.pagesUrl && { label: "Project site", href: tool.pagesUrl, note: tool.pagesUrl.replace(/^https?:\/\//, "") },
-    tool.repoUrl && { label: "Source code", href: tool.repoUrl, note: tool.repoUrl.replace(/^https?:\/\//, "") },
-    tool.caseStudyUrl && { label: "UI case study", href: tool.caseStudyUrl, note: "Ariadne before/after measurements" },
-    tool.prUrl && { label: "Overhaul pull request", href: tool.prUrl, note: tool.prUrl.replace(/^https:\/\/github\.com\//, "") },
-  ].filter(Boolean) as { label: string; href: string; note: string }[];
+  // Links about the UI overhaul live at the end of its section; the live app,
+  // project site and source are the hero's actions (no second list of them).
+  const overhaulLinks = [
+    tool.caseStudyUrl && { label: "Read the UI case study", href: tool.caseStudyUrl },
+    tool.prUrl && { label: "See the overhaul pull request", href: tool.prUrl },
+  ].filter(Boolean) as { label: string; href: string }[];
+  const hasOverhaul = Boolean(tool.beforeAfter || tool.highlights?.length || m?.length || overhaulLinks.length);
 
   // "On this page": one chip per section the page actually has.
   const sections = [
@@ -188,8 +192,7 @@ export default async function ToolPage({ params }: Props) {
     tool.components?.length && { id: "inside", label: "Inside" },
     (tool.quickstart?.install || tool.quickstart?.firstRun) && { id: "quickstart", label: "Quickstart" },
     tool.gallery?.length && { id: "gallery", label: "Gallery" },
-    (tool.beforeAfter || tool.highlights?.length) && { id: "overhaul", label: "Before and after" },
-    links.length > 0 && { id: "links", label: "Links" },
+    hasOverhaul && { id: "overhaul", label: "Before and after" },
   ].filter(Boolean) as { id: string; label: string }[];
 
   return (
@@ -211,7 +214,7 @@ export default async function ToolPage({ params }: Props) {
       </nav>
 
       <header className="grid gap-10 pb-12 pt-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center">
-        <div className="page-enter">
+        <div>
           <div className="flex items-center gap-4">
             <ToolLogo tool={tool} size={56} />
             <div className="flex flex-wrap gap-2">
@@ -223,10 +226,13 @@ export default async function ToolPage({ params }: Props) {
               ) : null}
             </div>
           </div>
-          <h1 style={{ "--enter-i": 1 } as React.CSSProperties} className="mt-5 text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">{tool.label}</h1>
-          {tool.tagline ? <p style={{ "--enter-i": 2 } as React.CSSProperties} className="mt-3 text-xl leading-snug text-foreground/90">{tool.tagline}</p> : null}
-          {tool.description && !restates(tool) ? <p style={{ "--enter-i": 3 } as React.CSSProperties} className="mt-4 max-w-prose leading-relaxed text-muted">{tool.description}</p> : null}
-          <div style={{ "--enter-i": 4 } as React.CSSProperties} className="mt-7">
+          {/* The title morph names this heading for the View Transition before React hydrates. */}
+          <h1 suppressHydrationWarning className="mt-5 text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl">
+            {tool.label}
+          </h1>
+          {tool.tagline ? <p className="mt-3 text-xl leading-snug text-foreground/90">{tool.tagline}</p> : null}
+          {tool.description && !restates(tool) ? <p className="mt-4 max-w-prose leading-relaxed text-muted">{tool.description}</p> : null}
+          <div className="mt-7">
             <PrimaryActions tool={tool} />
             {!tool.repoUrl && !tool.pagesUrl ? (
               <p className="mt-4 max-w-prose text-sm text-muted">The source is private for now. The screens here use demo data.</p>
@@ -237,19 +243,20 @@ export default async function ToolPage({ params }: Props) {
       </header>
 
       {sections.length > 2 && (
-        <nav aria-label="On this page" className="scroll-fade -mx-5 overflow-x-auto border-t border-border px-5 py-4 sm:mx-0 sm:px-0">
+        <nav aria-label="On this page" className="scroll-fade sticky top-14 z-30 -mx-5 overflow-x-auto border-y border-border bg-background/90 px-5 py-2 backdrop-blur-md supports-[backdrop-filter]:bg-background/75 sm:-mx-6 sm:px-6">
           <ul className="flex gap-2 text-sm sm:flex-wrap">
             {sections.map((sct) => (
               <li key={sct.id} className="shrink-0">
                 <a
                   href={`#${sct.id}`}
-                  className="inline-flex min-h-11 items-center rounded-full border border-border px-4 font-medium text-muted transition-colors hover:border-border-strong hover:text-foreground"
+                  className="chip mk-sweep inline-flex min-h-11 items-center rounded-full border border-border px-4 font-medium text-muted hover:text-foreground aria-[current]:border-accent aria-[current]:text-foreground"
                 >
                   {sct.label}
                 </a>
               </li>
             ))}
           </ul>
+          <SectionSpy ids={sections.map((x) => x.id)} />
         </nav>
       )}
 
@@ -318,21 +325,25 @@ export default async function ToolPage({ params }: Props) {
             {tool.gallery.map((g) => (
               <li key={g.src}>
                 <figure className={`m-0 ${g.width && g.height && g.height > g.width ? "mx-auto max-w-[260px]" : ""}`}>
-                  <div
-                    className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
+                  <a
+                    href={g.src}
+                    data-mk-viewer
+                    data-mk-label="View larger"
+                    className="mk-door relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
                     style={{ aspectRatio: g.width && g.height ? `${g.width} / ${g.height}` : "16 / 10" }}
                   >
-                    <Image src={g.src} alt={g.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
-                  </div>
+                    <Image src={g.src} alt={g.alt} width={g.width || 1600} height={g.height || 1000} sizes="(min-width: 640px) 50vw, 100vw" className="h-full w-full object-cover object-top" />
+                  </a>
                   {g.caption ? <figcaption className="mt-2 text-sm text-muted">{g.caption}</figcaption> : null}
                 </figure>
               </li>
             ))}
           </ul>
+          <GalleryViewer />
         </section>
       )}
 
-      {(tool.beforeAfter || (tool.highlights && tool.highlights.length > 0)) && (
+      {hasOverhaul && (
         <section aria-labelledby="overhaul" className="border-t border-border py-14">
           <SectionHeading id="overhaul" kicker="Measured with Ariadne">
             Before and after the UI overhaul
@@ -348,55 +359,46 @@ export default async function ToolPage({ params }: Props) {
                 </div>
               ) : null}
               {tool.highlights && tool.highlights.length > 0 && (
-                <ul className="grid gap-3">
-                  {tool.highlights.map((h) => (
-                    <li key={h.title} className="rounded-[var(--radius-md)] border border-border bg-surface p-4">
-                      <p className="font-medium text-foreground">{h.title}</p>
-                      <p className="mt-1 text-sm text-muted">
-                        <span className="font-medium text-foreground/80">Before:</span> {h.before}
-                      </p>
-                      <p className="mt-0.5 text-sm text-muted">
-                        <span className="font-medium text-foreground/80">After:</span> {h.after}
-                      </p>
-                    </li>
+                <details className="group/d rounded-[var(--radius-md)] border border-border bg-surface">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-2 font-medium text-foreground [&::-webkit-details-marker]:hidden">
+                    What changed, in {tool.highlights.length} {tool.highlights.length === 1 ? "point" : "points"}
+                    <span aria-hidden className="text-muted group-open/d:rotate-180">⌄</span>
+                  </summary>
+                  <ul className="grid gap-3 border-t border-border p-4">
+                    {tool.highlights.map((h) => (
+                      <li key={h.title}>
+                        <p className="font-medium text-foreground">{h.title}</p>
+                        <p className="mt-1 text-sm text-muted">
+                          <span className="font-medium text-foreground/80">Before:</span> {h.before}
+                        </p>
+                        <p className="mt-0.5 text-sm text-muted">
+                          <span className="font-medium text-foreground/80">After:</span> {h.after}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {overhaulLinks.length > 0 && (
+                <p className="flex flex-wrap gap-x-5 text-sm">
+                  {overhaulLinks.map((l) => (
+                    <a key={l.href} href={l.href} className="mk-link-thread inline-flex min-h-11 items-center font-medium text-foreground">
+                      {l.label} <span aria-hidden className="ml-1">↗</span>
+                    </a>
                   ))}
-                </ul>
+                </p>
               )}
             </div>
           </div>
         </section>
       )}
 
-      {links.length > 0 && (
-        <section aria-labelledby="links" className="border-t border-border py-14">
-          <SectionHeading id="links" kicker="Go further">
-            Links
-          </SectionHeading>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} className="group flex min-h-11 items-center justify-between gap-4 rounded-[var(--radius-md)] border border-border bg-surface px-4 py-3 transition-colors hover:border-border-strong">
-                  <span>
-                    <span className="block font-medium text-foreground">{l.label}</span>
-                    <span className="block break-all text-sm text-muted">{l.note}</span>
-                  </span>
-                  <span aria-hidden className="text-muted transition-transform duration-[var(--dur-base)] motion-safe:group-hover:translate-x-0.5">↗</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <nav aria-label="More tools" className="grid gap-3 border-t border-border py-10 sm:grid-cols-3">
-        <a href={`/t/${prev.mount}/`} className="flex min-h-11 flex-col rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors hover:border-border-strong">
+      <nav aria-label="More tools" className="grid gap-3 border-t border-border py-10 sm:grid-cols-2">
+        <a href={`/t/${prev.mount}/`} className="mk-thread-edge flex min-h-11 flex-col overflow-hidden rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors hover:border-border-strong">
           <span className="text-[0.8125rem] text-muted">← Previous tool</span>
           <span className="font-medium text-foreground">{prev.label}</span>
         </a>
-        <a href="/" className="flex min-h-11 items-center justify-center rounded-[var(--radius-md)] border border-border px-4 py-3 font-medium text-foreground transition-colors hover:border-border-strong">
-          All tools
-        </a>
-        <a href={`/t/${next.mount}/`} className="flex min-h-11 flex-col items-end rounded-[var(--radius-md)] border border-border px-4 py-3 text-right transition-colors hover:border-border-strong">
+        <a href={`/t/${next.mount}/`} className="mk-thread-edge flex min-h-11 flex-col items-end overflow-hidden rounded-[var(--radius-md)] border border-border px-4 py-3 text-right transition-colors hover:border-border-strong">
           <span className="text-[0.8125rem] text-muted">Next tool →</span>
           <span className="font-medium text-foreground">{next.label}</span>
         </a>

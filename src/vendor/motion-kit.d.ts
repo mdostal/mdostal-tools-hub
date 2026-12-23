@@ -5,3 +5,9 @@ export function themeWipe(
   apply: () => void,
   opts?: { from?: Event | Element | { x: number; y: number }; duration?: number; easing?: string },
 ): Promise<void>;
+export function imageViewer(
+  root?: ParentNode,
+  opts?: { selector?: string; open?: "zoom" | "spring" | "fade"; label?: string },
+): { open(index: number): void; close(): Promise<void>; destroy(): void };
+export function navProgress(opts?: { delay?: number }): { stop(): void };
+export function titleMorph(opts?: { links?: string; title?: string; heading?: string; name?: string }): void;
