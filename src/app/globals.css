@@ -116,13 +116,49 @@ html {
   }
 }
 
-/* motion-kit tokens fitted to the brand. */
-:root {
+/* motion-kit tokens fitted to the brand. The thread (card edge, nav line) is
+   the accent; the solid buttons' bounce shadow is an accent glow; the chips'
+   fill sweep is a quiet accent tint, the outline buttons' sweep the full accent.
+   :root:root because motion-kit.css (imported after this file) sets its own
+   defaults on :root, which would otherwise win. */
+:root:root {
   --mk-fast: var(--dur-fast);
   --mk-base: var(--dur-base);
   --mk-slow: var(--dur-slow);
   --mk-ease-out: var(--ease-out);
   --mk-rest-shadow: var(--shadow-card);
+  --mk-thread: var(--accent);
+  --mk-bounce-shadow: color-mix(in srgb, var(--accent) 40%, transparent);
+  --mk-sweep-fill: var(--accent);
+  --mk-sweep-ink: var(--on-accent);
+}
+.chip {
+  --mk-sweep-fill: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  --mk-sweep-ink: var(--foreground);
+}
+/* The kit's bounce settles in 380 ms; the house budget for an interaction is
+   320 ms, so the same spring runs in 320 here. motion-kit.css loads after this
+   file, hence the html:not(...) weight; it also keeps the kit's reduced-motion
+   switch in charge, and the 70 ms press is restated so it still wins. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .mk-bounce:hover {
+    transition: transform 320ms var(--mk-spring), box-shadow 200ms var(--mk-ease-out);
+  }
+  html:not([data-motion="reduce"]) .mk-bounce:hover:active {
+    transition-duration: 70ms;
+  }
+}
+/* Cards are not focusable themselves (their title link is): show the thread
+   when that link has keyboard focus. */
+.mk-thread-edge:has(.card-link:focus-visible)::before {
+  transform: scaleY(1);
+}
+/* Title morph and page crossfade between pages (cross-document View
+   Transitions; the script is inlined in layout.tsx). Off under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 
 body {
@@ -174,7 +210,8 @@ body {
    1. Hero accent underline draws in once on load.
    2. Landing cards below the fold rise in, staggered, as they scroll into view
       (RevealOnScroll adds .reveal-pending / .reveal-in from JS, never the server).
-   3. Tool pages: the hero copy settles in softly on enter.
+   Page to page: the card title morphs into the tool page's heading and the
+   rest crossfades (motion kit titleMorph); a nav line shows on slow loads.
    Under prefers-reduced-motion: reduce, or <html data-motion="reduce">, none of
    it runs and nothing is hidden. */
 .hero-accent {
@@ -186,7 +223,7 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-motion="reduce"]) .hero-accent {
-    animation: hero-underline 900ms var(--ease-out) 250ms both;
+    animation: hero-underline 700ms var(--ease-out) 200ms both;
   }
   html:not([data-motion="reduce"]) .reveal-pending {
     opacity: 0;
@@ -196,13 +233,9 @@ body {
     opacity: 1;
     transform: none;
     transition:
-      opacity var(--dur-slow) var(--ease-out),
-      transform var(--dur-slow) var(--ease-out);
+      opacity 320ms var(--ease-out),
+      transform 320ms var(--ease-out);
     transition-delay: calc(min(var(--reveal-i, 0), 5) * 60ms);
-  }
-  html:not([data-motion="reduce"]) .page-enter > * {
-    animation: page-enter var(--dur-slow) var(--ease-out) both;
-    animation-delay: calc(var(--enter-i, 0) * 50ms);
   }
 }
 @keyframes hero-underline {
@@ -211,16 +244,6 @@ body {
   }
   to {
     background-size: 100% 0.08em;
-  }
-}
-@keyframes page-enter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
   }
 }
 /* Belt and braces: a forced reduce wins over any transition or animation added above. */
@@ -238,5 +261,13 @@ html[data-motion="reduce"] *::after {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* A row of chips that scrolls sideways on a phone: the trailing edge fades, so
+   it reads as "more this way" instead of a clipped chip. */
+@media (max-width: 639px) {
+  .scroll-fade {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
   }
 }

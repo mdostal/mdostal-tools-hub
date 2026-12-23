@@ -37,6 +37,10 @@ import { allToolsQuery, sanityClient, sanityConfigured, sanityImageUrl, type San
 // is a per-field FALLBACK: a value set in Sanity always wins (see mergeContent
 // below), so publishing in Studio stays the way to change a tool page.
 import localContent from "../content/tools.json";
+// Relative for the same reason as ./sanity above. The route table (About
+// /t/<mount>/ and Open /<mount>/ for every tool) lives there, dependency-free.
+import { RESERVED_MOUNTS, isRoutableMount, offHubUrl, openRoute, routingTools, type OpenRoute, type RoutableTool } from "./routes";
+export { RESERVED_MOUNTS };
 
 export type ToolCategory = "pantheon" | "oss-tool" | "framework";
 
@@ -163,6 +167,8 @@ export interface ToolEntry {
   liveUrl?: string;
   /** Listed from local content only (no published, visible Sanity doc yet). */
   localOnly?: boolean;
+  /** What /<mount>/ opens (src/lib/routes.ts); set on every listed tool. */
+  open?: OpenRoute;
 }
 
 const FALLBACK_TOOLS: ToolEntry[] = [
@@ -227,9 +233,6 @@ const FALLBACK_TOOLS: ToolEntry[] = [
 
 const LOCAL = localContent as Record<string, LocalToolContent>;
 
-/** Mount segments the hub itself serves; a tool can never take one, or its
- *  rewrite would shadow the hub's own pages (see next.config.ts). */
-export const RESERVED_MOUNTS = new Set(["t", "media", "brand", "api", "_next", "sitemap.xml", "robots.txt"]);
 
 /** README fragments pasted into a description by the repo crawler (a code
  *  fence, an <img> tag, a badge row) are not card copy -- treat them as unset
@@ -273,7 +276,7 @@ function mergeContent(source: ToolEntry): ToolEntry {
   };
 }
 
-const offHub = (url?: string | null) => (url && /^https:\/\//.test(url) && !/^https:\/\/tools\.mdostal\.com\//.test(url) ? url : undefined);
+const offHub = offHubUrl;
 
 /** A tool that exists only in local content (no published Sanity doc yet, or
  *  only a hidden crawler suggestion) is still listed, with its own page.
@@ -337,23 +340,32 @@ function fromSanityDoc(doc: SanityToolDoc): ToolEntry {
  * neither call site needs its own try/catch.
  */
 export async function getTools(): Promise<ToolEntry[]> {
-  const source = (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount));
+  const source = (await getSourceTools()).filter((t) => isRoutableMount(t.mount));
   const known = new Set(source.map((t) => t.mount));
   // Visibility: every published, visible Sanity doc, plus every tool in the
   // curated local list (src/content/tools.json) -- including tools whose only
   // Sanity doc is a hidden crawler suggestion. A local entry marked hidden
   // keeps a tool off the site either way (hermes-chat, withdrawn).
   const extra = Object.entries(LOCAL)
-    .filter(([mount, local]) => !known.has(mount) && !RESERVED_MOUNTS.has(mount) && !local.hidden)
+    .filter(([mount, local]) => !known.has(mount) && isRoutableMount(mount) && !local.hidden)
     .map(([mount, local]) => fromLocalOnly(mount, local));
-  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden);
+  return [...source.map(mergeContent), ...extra].filter((t) => !LOCAL[t.mount]?.hidden).map(typeset);
 }
 
-/** The routing view for next.config.ts's rewrites: exactly what Sanity (or
- *  FALLBACK_TOOLS) says, with NO local-content merge, so a tool-page fallback
- *  can never add or change a proxied mount. Reserved hub paths are dropped. */
-export async function getRoutingTools(): Promise<ToolEntry[]> {
-  return (await getSourceTools()).filter((t) => !RESERVED_MOUNTS.has(t.mount));
+/** Card and page copy is typed in plain text: a spaced double hyphen reads as
+ *  a dash, so show it as one. The stored text is left as written. */
+const dash = (text: string | undefined) => text?.replace(/ -- /g, " \u2013 ");
+function typeset(tool: ToolEntry): ToolEntry {
+  return { ...tool, description: dash(tool.description) ?? "", tagline: dash(tool.tagline), open: openRoute(tool) };
+}
+
+/** The routing view for next.config.ts: every Sanity (or FALLBACK_TOOLS)
+ *  tool, with local content filling only its empty pagesUrl / repoUrl /
+ *  off-hub liveUrl, plus every visible local-only tool -- so every listed tool
+ *  gets /<mount>/ (see src/lib/routes.ts). Only Sanity can make a tool live
+ *  (a proxied app); local content can add a Pages site or a redirect. */
+export async function getRoutingTools(): Promise<RoutableTool[]> {
+  return routingTools(await getSourceTools(), LOCAL);
 }
 
 async function getSourceTools(): Promise<ToolEntry[]> {

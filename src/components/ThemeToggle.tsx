@@ -34,6 +34,7 @@ export default function ThemeToggle() {
     // apply must change the theme synchronously: the wipe snapshots before and after it.
     themeWipe(() => (next === "auto" ? root.removeAttribute("data-theme") : root.setAttribute("data-theme", next)), {
       from: event.nativeEvent,
+      duration: 320,
     });
     try {
       if (next === "auto") localStorage.removeItem(THEME_KEY);
@@ -54,7 +55,7 @@ export default function ThemeToggle() {
         <circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
         <path d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" />
       </svg>
-      <span className="hidden sm:inline">Theme: {mode}</span>
+      <span>Theme: {mode}</span>
     </button>
     <span role="status" aria-live="polite" className="sr-only">
       {announcement}

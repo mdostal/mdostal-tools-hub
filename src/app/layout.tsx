@@ -6,6 +6,8 @@ import { siteConfig } from "@/lib/site-config";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { THEME_KEY } from "@/lib/theme";
+import MotionBoot from "@/components/MotionBoot";
+import { titleMorphBoot } from "@/vendor/title-morph-boot";
 
 // Applies the saved theme before first paint, so a dark choice never flashes light.
 const themeInit = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t)}catch(e){}`;
@@ -56,6 +58,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${inter.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+        {/* Title morph between pages (cross-document View Transitions). Classic inline script in <head>, so it is
+            render-blocking and registers pagereveal before the first frame; it does nothing in browsers without them. */}
+        <script dangerouslySetInnerHTML={{ __html: titleMorphBoot }} />
       </head>
       <body className="flex min-h-full flex-col">
         <a href="#main" className="skip-link">
@@ -64,6 +69,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <SiteHeader />
         <div className="flex-1">{children}</div>
         <SiteFooter />
+        <MotionBoot />
       </body>
     </html>
   );
