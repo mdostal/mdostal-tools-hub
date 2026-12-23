@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTool, getToolPages, type ToolEntry } from "@/lib/tools";
 import { siteConfig } from "@/lib/site-config";
@@ -112,7 +111,7 @@ function jsonLd(tool: ToolEntry) {
 function SectionHeading({ id, kicker, children }: { id: string; kicker: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent-text">{kicker}</p>
+      <p className="font-mono text-[0.8125rem] uppercase tracking-[0.14em] text-accent-text">{kicker}</p>
       <h2 id={id} className="mt-1 text-2xl font-semibold tracking-tight text-foreground">
         {children}
       </h2>
@@ -140,11 +139,6 @@ function PrimaryActions({ tool }: { tool: ToolEntry }) {
           Source on GitHub
         </a>
       ) : null}
-      {tool.caseStudyUrl ? (
-        <a href={tool.caseStudyUrl} className={secondary}>
-          Case study
-        </a>
-      ) : null}
     </div>
   );
 }
@@ -153,14 +147,14 @@ function Metric({ label, before, after, better, note }: { label: string; before:
   const improved = better === "lower" ? after < before : after > before;
   return (
     <div className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
+      <p className="text-[0.8125rem] font-medium uppercase tracking-wide text-muted">{label}</p>
       <p className="mt-2 flex items-baseline gap-2 font-mono">
         <span className="text-base text-muted line-through decoration-border-strong">{before}</span>
         <span aria-hidden className="text-muted">→</span>
         <span className="sr-only">to</span>
         <span className={`text-2xl font-semibold ${improved ? "text-foreground" : "text-muted"}`}>{after}</span>
       </p>
-      <p className="mt-1 text-xs text-muted">{note || (better === "lower" ? "lower is better" : "higher is better")}</p>
+      <p className="mt-1 text-[0.8125rem] text-muted">{note || (better === "lower" ? "lower is better" : "higher is better")}</p>
     </div>
   );
 }
@@ -193,8 +187,8 @@ export default async function ToolPage({ params }: Props) {
     tool.features?.length && { id: "features", label: "Features" },
     tool.components?.length && { id: "inside", label: "Inside" },
     (tool.quickstart?.install || tool.quickstart?.firstRun) && { id: "quickstart", label: "Quickstart" },
-    (tool.beforeAfter || tool.highlights?.length) && { id: "overhaul", label: "Before and after" },
     tool.gallery?.length && { id: "gallery", label: "Gallery" },
+    (tool.beforeAfter || tool.highlights?.length) && { id: "overhaul", label: "Before and after" },
     links.length > 0 && { id: "links", label: "Links" },
   ].filter(Boolean) as { id: string; label: string }[];
 
@@ -205,9 +199,9 @@ export default async function ToolPage({ params }: Props) {
       <nav aria-label="Breadcrumb" className="pt-6 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href="/" className="inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-4 hover:text-foreground">
+            <a href="/" className="inline-flex min-h-11 items-center rounded-sm underline decoration-border-strong underline-offset-4 hover:text-foreground">
               All tools
-            </Link>
+            </a>
           </li>
           <li aria-hidden>/</li>
           <li aria-current="page" className="text-foreground">
@@ -223,7 +217,7 @@ export default async function ToolPage({ params }: Props) {
             <div className="flex flex-wrap gap-2">
               <StatusBadge tool={tool} />
               {spdx(tool) ? (
-                <span title={tool.license} className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-mono text-xs text-muted">
+                <span title={tool.license} className="inline-flex items-center rounded-full border border-border px-2.5 py-0.5 font-mono text-[0.8125rem] text-muted">
                   {spdx(tool)}
                 </span>
               ) : null}
@@ -243,8 +237,8 @@ export default async function ToolPage({ params }: Props) {
       </header>
 
       {sections.length > 2 && (
-        <nav aria-label="On this page" className="-mx-5 overflow-x-auto border-t border-border px-5 py-4 sm:mx-0 sm:px-0">
-          <ul className="flex gap-2 text-sm">
+        <nav aria-label="On this page" className="scroll-fade -mx-5 overflow-x-auto border-t border-border px-5 py-4 sm:mx-0 sm:px-0">
+          <ul className="flex gap-2 text-sm sm:flex-wrap">
             {sections.map((sct) => (
               <li key={sct.id} className="shrink-0">
                 <a
@@ -267,7 +261,7 @@ export default async function ToolPage({ params }: Props) {
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {tool.features.map((f, i) => (
               <li key={f.title} className="rounded-[var(--radius-lg)] border border-border bg-surface p-5">
-                <span aria-hidden className="font-mono text-xs text-accent-text">{String(i + 1).padStart(2, "0")}</span>
+                <span aria-hidden className="font-mono text-[0.8125rem] text-accent-text">{String(i + 1).padStart(2, "0")}</span>
                 <h3 className="mt-2 font-semibold text-foreground">{f.title}</h3>
                 {f.body ? <p className="mt-1.5 text-sm leading-relaxed text-muted">{f.body}</p> : null}
               </li>
@@ -315,6 +309,29 @@ export default async function ToolPage({ params }: Props) {
         </section>
       )}
 
+      {tool.gallery && tool.gallery.length > 0 && (
+        <section aria-labelledby="gallery" className="border-t border-border py-14">
+          <SectionHeading id="gallery" kicker="Screens">
+            Gallery
+          </SectionHeading>
+          <ul className="grid gap-4 sm:grid-cols-2">
+            {tool.gallery.map((g) => (
+              <li key={g.src}>
+                <figure className={`m-0 ${g.width && g.height && g.height > g.width ? "mx-auto max-w-[260px]" : ""}`}>
+                  <div
+                    className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
+                    style={{ aspectRatio: g.width && g.height ? `${g.width} / ${g.height}` : "16 / 10" }}
+                  >
+                    <Image src={g.src} alt={g.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
+                  </div>
+                  {g.caption ? <figcaption className="mt-2 text-sm text-muted">{g.caption}</figcaption> : null}
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {(tool.beforeAfter || (tool.highlights && tool.highlights.length > 0)) && (
         <section aria-labelledby="overhaul" className="border-t border-border py-14">
           <SectionHeading id="overhaul" kicker="Measured with Ariadne">
@@ -350,29 +367,6 @@ export default async function ToolPage({ params }: Props) {
         </section>
       )}
 
-      {tool.gallery && tool.gallery.length > 0 && (
-        <section aria-labelledby="gallery" className="border-t border-border py-14">
-          <SectionHeading id="gallery" kicker="Screens">
-            Gallery
-          </SectionHeading>
-          <ul className="grid gap-4 sm:grid-cols-2">
-            {tool.gallery.map((g) => (
-              <li key={g.src}>
-                <figure className={`m-0 ${g.width && g.height && g.height > g.width ? "mx-auto max-w-[260px]" : ""}`}>
-                  <div
-                    className="relative overflow-hidden rounded-[var(--radius-lg)] border border-border bg-surface-2"
-                    style={{ aspectRatio: g.width && g.height ? `${g.width} / ${g.height}` : "16 / 10" }}
-                  >
-                    <Image src={g.src} alt={g.alt} fill sizes="(min-width: 640px) 50vw, 100vw" className="object-cover object-top" />
-                  </div>
-                  {g.caption ? <figcaption className="mt-2 text-sm text-muted">{g.caption}</figcaption> : null}
-                </figure>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {links.length > 0 && (
         <section aria-labelledby="links" className="border-t border-border py-14">
           <SectionHeading id="links" kicker="Go further">
@@ -395,17 +389,17 @@ export default async function ToolPage({ params }: Props) {
       )}
 
       <nav aria-label="More tools" className="grid gap-3 border-t border-border py-10 sm:grid-cols-3">
-        <Link href={`/t/${prev.mount}/`} className="flex min-h-11 flex-col rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors hover:border-border-strong">
-          <span className="text-xs text-muted">← Previous tool</span>
+        <a href={`/t/${prev.mount}/`} className="flex min-h-11 flex-col rounded-[var(--radius-md)] border border-border px-4 py-3 transition-colors hover:border-border-strong">
+          <span className="text-[0.8125rem] text-muted">← Previous tool</span>
           <span className="font-medium text-foreground">{prev.label}</span>
-        </Link>
-        <Link href="/" className="flex min-h-11 items-center justify-center rounded-[var(--radius-md)] border border-border px-4 py-3 font-medium text-foreground transition-colors hover:border-border-strong">
+        </a>
+        <a href="/" className="flex min-h-11 items-center justify-center rounded-[var(--radius-md)] border border-border px-4 py-3 font-medium text-foreground transition-colors hover:border-border-strong">
           All tools
-        </Link>
-        <Link href={`/t/${next.mount}/`} className="flex min-h-11 flex-col items-end rounded-[var(--radius-md)] border border-border px-4 py-3 text-right transition-colors hover:border-border-strong">
-          <span className="text-xs text-muted">Next tool →</span>
+        </a>
+        <a href={`/t/${next.mount}/`} className="flex min-h-11 flex-col items-end rounded-[var(--radius-md)] border border-border px-4 py-3 text-right transition-colors hover:border-border-strong">
+          <span className="text-[0.8125rem] text-muted">Next tool →</span>
           <span className="font-medium text-foreground">{next.label}</span>
-        </Link>
+        </a>
       </nav>
     </main>
   );

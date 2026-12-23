@@ -24,8 +24,8 @@ export default function BeforeAfter({ before, after, label }: { before: ToolImag
             ⇆
           </span>
         </div>
-        <span aria-hidden className="absolute left-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-xs font-medium text-white">Before</span>
-        <span aria-hidden className="absolute right-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-xs font-medium text-white">After</span>
+        <span aria-hidden className="absolute left-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-[0.8125rem] font-medium text-white">Before</span>
+        <span aria-hidden className="absolute right-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-[0.8125rem] font-medium text-white">After</span>
         <label htmlFor={id} className="sr-only">
           Compare before and after: {label}
         </label>

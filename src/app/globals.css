@@ -240,3 +240,11 @@ html[data-motion="reduce"] *::after {
     scroll-behavior: auto !important;
   }
 }
+
+/* A row of chips that scrolls sideways on a phone: the trailing edge fades, so
+   it reads as "more this way" instead of a clipped chip. */
+@media (max-width: 639px) {
+  .scroll-fade {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  }
+}
