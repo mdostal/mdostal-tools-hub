@@ -1472,117 +1472,51 @@
   },
   "human-review": {
     "label": "Human Review",
-    "tagline": "Review queued agent actions from the approval plugin, UI only",
-    "description": "Human Review is a Level 2, UI-only Pantheon plugin that will show the approval plugin's pending queue, decision history and audit trail. It is a scaffold today: the repo ships the plugin contract, brand tokens and a Pages site with an interactive concept preview on fictional data. It is for operators who need to sign off on held agent actions.",
+    "tagline": "Approve the exact text before an agent sends it, with your passkey",
+    "description": "Human Review holds what an agent wants to send or do until a person has seen the exact text and approved it with a passkey. The approval works once, for that text only, and ends if the conversation moves on. You run it on your own computer and answer from a phone or laptop. The first release has a sample sending app and no ready connection to a mail or social service.",
     "category": "pantheon",
     "status": "pages-only",
     "features": [
       {
-        "title": "Interactive concept preview",
-        "body": "The Pages site lets you filter, inspect, approve and reject fictional capture records in the browser."
+        "title": "One text, one use",
+        "body": "Change a character, use it twice or let it expire, and the approval is worth nothing."
       },
       {
-        "title": "Two-step confirm guard",
-        "body": "High-impact sample records need an explicit second confirmation before a verdict is recorded."
+        "title": "Passkey for every answer",
+        "body": "An agent in your browser can press Approve, but it can't confirm with your fingerprint, face or PIN."
       },
       {
-        "title": "Undo and keyboard control",
-        "body": "The preview has an undo for the last verdict and j/k/a/r/Esc shortcuts."
+        "title": "Rules for each kind",
+        "body": "Set who approves, how many people it takes, and whether no answer means wait, refuse or approve."
       },
       {
-        "title": "UI-only boundary",
-        "body": "It keeps no engine state; persistence and quorum rules stay in the approval plugin."
+        "title": "Warnings before you decide",
+        "body": "It points out an unanswered message, a price, a possible placeholder and hidden characters."
       },
       {
-        "title": "Brand tokens and light/dark themes",
-        "body": "W3C design tokens drive the site's CSS variables, with zero contrast failures in both themes and reduced-motion support."
+        "title": "Agent guard",
+        "body": "A hook stops Claude Code from clicking and typing on mail and social sites. The Codex version is not tested yet."
       }
     ],
     "quickstart": {
       "install": "git clone https://github.com/mdostal/human-review.git && cd human-review",
-      "firstRun": "python3 -m http.server 7806 --directory docs"
+      "firstRun": "npm run demo"
     },
     "repoUrl": "https://github.com/mdostal/human-review",
     "pagesUrl": "https://mdostal.github.io/human-review/",
     "liveUrl": null,
-    "caseStudyUrl": "https://mdostal.github.io/ariadne/cases/human-review/",
-    "prUrl": "https://github.com/mdostal/human-review/pull/2",
     "license": "MIT",
     "logo": "/media/human-review/logo.svg",
     "screenshot": "/media/human-review/shot-1.webp",
     "gallery": [
       {
         "src": "/media/human-review/shot-2.webp",
-        "alt": "Human Review: Dark",
-        "caption": "Dark",
+        "alt": "Human Review in dark mode: a made-up email to approve, with the conversation above it",
+        "caption": "A request in dark mode",
         "width": 1600,
         "height": 1000
       }
-    ],
-    "beforeAfter": {
-      "label": "Human Review, Pages Desktop Dark screen",
-      "before": {
-        "src": "/media/human-review/before.webp",
-        "alt": "Human Review Pages Desktop Dark before the overhaul",
-        "width": 1600,
-        "height": 1000
-      },
-      "after": {
-        "src": "/media/human-review/after.webp",
-        "alt": "Human Review Pages Desktop Dark after the overhaul",
-        "width": 1600,
-        "height": 1000
-      }
-    },
-    "highlights": [
-      {
-        "title": "Contrast",
-        "before": "25 light and 35 dark failures on the Pages site",
-        "after": "0 and 0 in both themes"
-      },
-      {
-        "title": "Page complexity",
-        "before": "Mean complexity 33.1 on one long screen",
-        "after": "25.4 across 2 states, quickstart flow reachable in 1 step"
-      },
-      {
-        "title": "Logo",
-        "before": "No logo or favicon",
-        "after": "Hand-drawn SVG mark shipped as logo, favicons and apple-touch icon"
-      }
-    ],
-    "metrics": [
-      {
-        "label": "Pages contrast failures, desktop",
-        "before": 60,
-        "after": 0,
-        "note": "light + dark, GitHub Pages site",
-        "better": "lower"
-      },
-      {
-        "label": "Pages mean complexity, desktop",
-        "before": 33.1,
-        "after": 25.4,
-        "note": "0 to 100, lower is calmer",
-        "better": "lower"
-      },
-      {
-        "label": "Pages heaviest screen, phone",
-        "before": 32,
-        "after": 27.1,
-        "note": "max complexity, 390 px",
-        "better": "lower"
-      },
-      {
-        "label": "Simulated panel score, Pages",
-        "before": 3.94,
-        "after": 6.69,
-        "note": "30 simulated personas, 1 to 10",
-        "better": "higher"
-      }
-    ],
-    "video": "/media/human-review/demo-720.mp4",
-    "poster": "/media/human-review/poster.webp"
+    ]
   },
   "mapstack": {
     "label": "MapStack US",
