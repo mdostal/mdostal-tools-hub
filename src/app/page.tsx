@@ -6,6 +6,50 @@ import GroupedToolSections, { UmbrellaCard, type ToolGroup } from "./GroupedTool
 
 export const revalidate = 300;
 
+/** Home-page structured data: who publishes the site (Organization), the site itself (WebSite), and the
+ *  directory as an ItemList whose items share @ids with each tool page's SoftwareApplication (t/[mount]/page.tsx). */
+function jsonLd(tools: ToolEntry[]) {
+  const home = `${siteConfig.siteUrl}/`;
+  const org = `${home}#organization`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": org,
+        name: siteConfig.siteName,
+        url: home,
+        logo: { "@type": "ImageObject", url: `${siteConfig.siteUrl}/brand/icon-512.png`, width: 512, height: 512 },
+        founder: { "@type": "Person", name: siteConfig.ownerName, url: siteConfig.ownerUrl || undefined },
+        sameAs: [siteConfig.githubProfileUrl, siteConfig.ownerUrl].filter(Boolean),
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: siteConfig.pageTitle,
+        url: home,
+        description: siteConfig.pageDescription,
+        inLanguage: "en",
+        publisher: { "@id": org },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${home}#tools`,
+        name: siteConfig.pageTitle,
+        numberOfItems: tools.length,
+        itemListElement: tools.map((t, i) => {
+          const url = `${siteConfig.siteUrl}/t/${t.mount}/`;
+          return {
+            "@type": "ListItem",
+            position: i + 1,
+            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, url, description: t.tagline || t.description, applicationCategory: "DeveloperApplication" },
+          };
+        }),
+      },
+    ],
+  };
+}
+
 export default async function Home() {
   const TOOLS = await getTools();
   // Grouping is a caller-side decision (GroupedToolSections has no notion of
@@ -44,6 +88,7 @@ export default async function Home() {
 
   return (
     <main id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd([...live, ...(umbrella ? [umbrella] : []), ...pantheon, ...oss])).replace(/</g, "\\u003c") }} />
       <section className="relative overflow-hidden border-b border-border">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_-10%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_70%)]" />
         <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-5 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12 lg:pb-12">
