@@ -353,6 +353,54 @@
     "video": "/media/auriga/demo-720.mp4",
     "poster": "/media/auriga/poster.webp"
   },
+  "cardea": {
+    "label": "Cardea",
+    "tagline": "An AI receptionist you run on your own computer",
+    "description": "Cardea talks with people who call or write, finds out who they are and what they want, then puts them through, books a time or takes a message by your rules. You set it up in your browser and can talk to it there before anybody else does. The first release is for people who like to try early software: phone calls and meetings passed the automated tests but are not proven with real services yet.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Set up in the browser",
+        "body": "Give it your web address and it suggests a receptionist you can talk to on the same page."
+      },
+      {
+        "title": "Your rules",
+        "body": "Say who always gets through, who never does, what is urgent and what it may never say."
+      },
+      {
+        "title": "It never says yes for you",
+        "body": "A reply that agrees to an offer, a price or terms is replaced before anyone hears it."
+      },
+      {
+        "title": "Every part can be swapped",
+        "body": "Phone company, model, voice, calendar and memory each plug in and can be changed in settings."
+      },
+      {
+        "title": "Facts you approved",
+        "body": "Callers hear only facts about your company that you checked and approved."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://raw.githubusercontent.com/mdostal/cardea/main/scripts/install | bash",
+      "firstRun": "cardea setup browser"
+    },
+    "repoUrl": "https://github.com/mdostal/cardea",
+    "pagesUrl": "https://mdostal.github.io/cardea/",
+    "liveUrl": null,
+    "license": "MIT",
+    "logo": "/media/cardea/logo.svg",
+    "screenshot": "/media/cardea/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/cardea/shot-2.webp",
+        "alt": "Cardea's set-up in dark mode: naming the assistant and choosing its manner",
+        "caption": "The set-up, in the browser demo",
+        "width": 1600,
+        "height": 1000
+      }
+    ]
+  },
   "cleanup-tools": {
     "label": "Cleanup Tools",
     "tagline": "Preview file moves and deletions, then approve them before anything runs.",
