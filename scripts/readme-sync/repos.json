@@ -11,5 +11,6 @@
   { "key": "minerva",               "path": "/Users/mdostal/Documents/work/pantheon/minerva",        "repoUrl": "https://github.com/mdostal/minerva" },
   { "key": "cleanup-tools",         "path": "/Users/mdostal/Documents/work/cleanup-tools",           "repoUrl": "https://github.com/mdostal/cleanup-tools" },
   { "key": "gigradar",              "path": "/Users/mdostal/Documents/work/gigradar",                "repoUrl": "https://github.com/mdostal/gigradar" },
-  { "key": "mnemosyne",             "path": "/Users/mdostal/Documents/work/pantheon/mnemosyne",      "repoUrl": "https://github.com/mdostal/mnemosyne" }
+  { "key": "mnemosyne",             "path": "/Users/mdostal/Documents/work/pantheon/mnemosyne",      "repoUrl": "https://github.com/mdostal/mnemosyne" },
+  { "key": "human-review",          "path": "/Users/mdostal/Documents/work/pantheon/human-review",   "repoUrl": "https://github.com/mdostal/human-review" }
 ]
