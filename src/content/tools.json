@@ -339,7 +339,7 @@
         "label": "App panel score",
         "before": 5.3,
         "after": 6.47,
-        "note": "30 simulated personas, 1 to 10",
+        "note": "30 simulated personas, 1 to 10, first and last round",
         "better": "higher"
       },
       {
@@ -625,7 +625,7 @@
         "label": "App panel score",
         "before": 5.53,
         "after": 6.21,
-        "note": "30 simulated personas, 1 to 10",
+        "note": "30 simulated personas, 1 to 10, first and last round",
         "better": "higher"
       },
       {
@@ -1539,7 +1539,7 @@
       },
       {
         "title": "Warnings before you decide",
-        "body": "It quotes the message you haven't answered, and points out a price, a possible placeholder and hidden characters. Approving anyway takes a second press."
+        "body": "It quotes the message you haven't answered, and points out a price, a possible placeholder and hidden characters. Approving despite an unanswered message or a placeholder takes a second press."
       },
       {
         "title": "Agent guard",
@@ -1595,14 +1595,14 @@
         "label": "App panel score",
         "before": 6.25,
         "after": 6.41,
-        "note": "30 simulated personas, 1 to 10",
+        "note": "30 simulated personas, 1 to 10, first and last round",
         "better": "higher"
       },
       {
         "label": "Site panel score",
         "before": 6.59,
         "after": 6.75,
-        "note": "30 simulated personas, 1 to 10",
+        "note": "30 simulated personas, 1 to 10, first and last round",
         "better": "higher"
       }
     ],
