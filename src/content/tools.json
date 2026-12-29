@@ -339,7 +339,7 @@
         "label": "App panel score",
         "before": 5.3,
         "after": 6.47,
-        "note": "30 simulated personas, 1 to 10, first and last round",
+        "note": "30 simulated personas, 1 to 10",
         "better": "higher"
       },
       {
@@ -625,7 +625,7 @@
         "label": "App panel score",
         "before": 5.53,
         "after": 6.21,
-        "note": "30 simulated personas, 1 to 10, first and last round",
+        "note": "30 simulated personas, 1 to 10",
         "better": "higher"
       },
       {
