@@ -1623,6 +1623,78 @@
       }
     }
   },
+  "kuebiko": {
+    "label": "Kuebiko",
+    "tagline": "A learning engine: it finds what you know and teaches you what comes next",
+    "description": "Kuebiko helps one person keep learning. It finds out what you know, works out what to learn next, teaches and tests you on it, measures how you did, and keeps at the sections you are failing until you pass them. When you have learned something, you can say so with the evidence behind it. It runs on your own computer and keeps its own record. The name honours Kuebiko (久延毘古), the kami of knowledge. This app is a tool and is not him.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "A graph of what you know",
+        "body": "Your concepts and the links between them, each with three stages to collect: learned, applied and tested. A concept with all three is proven."
+      },
+      {
+        "title": "Next steps, with reasons",
+        "body": "It proposes what to learn next from your own record, and says why: failing first, then your goals, then reviews that are due."
+      },
+      {
+        "title": "Questions are checked before you see them",
+        "body": "Your model writes the questions. A second call answers each one without the key, and only questions that pass are asked."
+      },
+      {
+        "title": "Nothing leaves without your yes",
+        "body": "When you prove something, Kuebiko drafts a note for gigradar or Sosia. Nothing is sent until you approve that exact text."
+      },
+      {
+        "title": "Fed by what you already have",
+        "body": "Imports your career from gigradar, your notes from .md and .txt files, recall from Mnemosyne and call transcripts from Cardea."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/kuebiko && cd kuebiko && npm ci && npm run build",
+      "firstRun": "node apps/kuebiko/bin/kuebiko.js demo"
+    },
+    "repoUrl": "https://github.com/mdostal/kuebiko",
+    "pagesUrl": "https://mdostal.github.io/kuebiko/",
+    "liveUrl": null,
+    "caseStudyUrl": null,
+    "prUrl": null,
+    "license": "MIT",
+    "logo": "/media/kuebiko/logo.svg",
+    "screenshot": "/media/kuebiko/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/kuebiko/shot-2.webp",
+        "alt": "Kuebiko's Next steps in dark mode: PostgreSQL first because it is failing, with the reason, then gaps from the record",
+        "caption": "Next steps, with the reason for each",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-3.webp",
+        "alt": "A Kuebiko quiz session: question 1 of 3 on OpenTelemetry, written from the demo's study notes, with an answer box",
+        "caption": "A quiz, written from your notes",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-4.webp",
+        "alt": "Kuebiko's Progress in dark mode: 0 of 38 concepts proven, PostgreSQL under the 70% mark, and the learner's goals",
+        "caption": "Progress",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-5.webp",
+        "alt": "Kuebiko's Discover: occupations from a generated O*NET sample ranked by the skills the learner holds",
+        "caption": "Discover, from generated sample data",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "highlights": []
+  },
   "mapstack": {
     "label": "MapStack US",
     "tagline": "Stack 41 public datasets on one US map and find what matters to you",

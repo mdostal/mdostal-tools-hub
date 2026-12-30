@@ -196,14 +196,25 @@ for (const repo of repos) {
     entry.logo = url("logo.svg");
   } else if (svg) console.warn(`${repo}: logo refused (script or external reference)`);
 
-  // Hero screenshot + gallery: the card's screenshots, best first.
-  const shots = (card.screenshots || []).filter((f) => fs.existsSync(f));
+  // Hero screenshot + gallery: the card's screenshots, best first. Each is a
+  // path, or { file, alt, caption } when the card writes its own words; a
+  // path that does not resolve from here is tried inside the card folder.
+  const shots = (card.screenshots || [])
+    .map((s) => (typeof s === "string" ? { file: s } : s))
+    .map((s) => ({ ...s, file: fs.existsSync(s.file) ? s.file : path.join(dir, s.file) }))
+    .filter((s) => fs.existsSync(s.file));
   const gallery = [];
-  shots.slice(0, 5).forEach((src, i) => {
+  shots.slice(0, 5).forEach((shot, i) => {
     const name = `shot-${i + 1}.webp`;
-    const { width, height, phone } = toWebp(src, path.join(media, name));
-    const what = titleCase(path.basename(src, ".png").replace(/^(after|live|motion|tool)-(\d+-)?/, ""));
-    gallery.push({ src: url(name), alt: `${card.label}: ${what}${phone ? " on a phone" : ""}`, caption: what, width, height });
+    const { width, height, phone } = toWebp(shot.file, path.join(media, name));
+    const what = titleCase(path.basename(shot.file, ".png").replace(/^(after|live|motion|tool)-(\d+-)?/, ""));
+    gallery.push({
+      src: url(name),
+      alt: shot.alt || `${card.label}: ${what}${phone ? " on a phone" : ""}`,
+      caption: shot.caption || what,
+      width,
+      height,
+    });
   });
   const hero = gallery.find((g) => g.width > g.height);
   if (hero) entry.screenshot = hero.src;
