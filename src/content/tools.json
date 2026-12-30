@@ -1663,6 +1663,7 @@
     "license": "MIT",
     "logo": "/media/kuebiko/logo.svg",
     "screenshot": "/media/kuebiko/shot-1.webp",
+    "screenshotAlt": "Kuebiko's Graph in the demo: concept cards linked by transfers, with PostgreSQL open showing its three stages and the buttons Teach, Quiz and Explain back",
     "gallery": [
       {
         "src": "/media/kuebiko/shot-2.webp",

@@ -217,7 +217,10 @@ for (const repo of repos) {
     });
   });
   const hero = gallery.find((g) => g.width > g.height);
-  if (hero) entry.screenshot = hero.src;
+  if (hero) {
+    entry.screenshot = hero.src;
+    entry.screenshotAlt = hero.alt;
+  }
   if (gallery.length > 1) entry.gallery = gallery.filter((g) => g !== hero).slice(0, 4);
 
   // Before/after: the first desktop pair with both halves present.

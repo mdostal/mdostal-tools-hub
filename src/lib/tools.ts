@@ -89,6 +89,8 @@ export interface LocalToolContent {
   hidden?: boolean;
   logo?: string;
   screenshot?: string;
+  /** Alt text for `screenshot`, from the tool's card. */
+  screenshotAlt?: string;
   gallery?: ToolImage[];
   beforeAfter?: { label: string; before: ToolImage; after: ToolImage };
   highlights?: ToolHighlight[];
@@ -124,6 +126,9 @@ export interface ToolEntry {
    * an icon-on-gradient placeholder rather than an empty <Image src="">,
    * which Next.js renders as nothing at all. */
   screenshot?: string;
+  /** Alt text for `screenshot` when the tool's card supplies it; used only
+   *  while the screenshot itself is the local one. */
+  screenshotAlt?: string;
   /** Optional small brand mark (logo, not a screenshot) -- resolved CDN URL.
    * Rendered as a badge over the screenshot's top-left corner and inline
    * next to the tool's name (see page.tsx's ToolCard/FrameworkCard). Omitted
@@ -260,6 +265,7 @@ function mergeContent(source: ToolEntry): ToolEntry {
     video: pick(tool.video, local.video),
     poster: pick(tool.poster, local.poster),
     screenshot: pick(tool.screenshot, local.screenshot),
+    screenshotAlt: pick(tool.screenshot, undefined) ? tool.screenshotAlt : local.screenshotAlt,
     tagline: pick(tool.tagline, local.tagline),
     category: pick(tool.category, local.category),
     status: pick(tool.status, local.status),
