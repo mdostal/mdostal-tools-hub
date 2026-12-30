@@ -7,6 +7,7 @@ import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { THEME_KEY } from "@/lib/theme";
 import MotionBoot from "@/components/MotionBoot";
+import Analytics from "@/components/Analytics";
 import { titleMorphBoot } from "@/vendor/title-morph-boot";
 
 // Applies the saved theme before first paint, so a dark choice never flashes light.
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="flex-1">{children}</div>
         <SiteFooter />
         <MotionBoot />
+        <Analytics />
       </body>
     </html>
   );
