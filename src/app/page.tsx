@@ -2,6 +2,8 @@ import { getTools, type ToolEntry } from "@/lib/tools";
 import { siteConfig } from "@/lib/site-config";
 import RevealOnScroll from "@/components/RevealOnScroll";
 import ToolFilter from "@/components/ToolFilter";
+import PromptPicker from "@/components/PromptPicker";
+import { toolCatalog } from "@/lib/prompts";
 import GroupedToolSections, { UmbrellaCard, type ToolGroup } from "./GroupedToolSections";
 
 export const revalidate = 300;
@@ -42,11 +44,18 @@ export default async function Home() {
   // Short chip labels for the hero's jump links (the section headings keep the long titles).
   const chipLabel: Record<string, string> = { live: "Live apps", pantheon: "Agent layer", oss: "Open-source tools" };
 
+  // The "Certain tools" prompt starts from these two, or the first two listed on a fork without them.
+  const named = rest.filter((t) => t.mount === "portunus" || t.mount === "heimdall");
+  const promptFocus = (named.length ? named : rest.slice(0, 2)).map((t) => t.label);
+
   return (
     <main id="main">
       <section className="relative overflow-hidden border-b border-border">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_-10%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_70%)]" />
-        <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-5 pb-10 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12 lg:pb-12">
+        <div className="relative mx-auto w-full max-w-6xl px-5 pt-5 sm:px-6 sm:pt-6">
+          <PromptPicker catalog={toolCatalog(rest, siteConfig.siteUrl)} siteUrl={siteConfig.siteUrl} focus={promptFocus} />
+        </div>
+        <div className="relative mx-auto grid w-full max-w-6xl gap-8 px-5 pb-10 pt-10 sm:px-6 sm:pt-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-12 lg:pb-12">
           <div>
             <h1 className="max-w-3xl text-balance text-4xl font-bold tracking-[-0.03em] text-foreground sm:text-5xl lg:text-6xl">
               {siteConfig.heroHeadline} <span className="hero-accent text-accent-text">{siteConfig.heroAccent}</span>
