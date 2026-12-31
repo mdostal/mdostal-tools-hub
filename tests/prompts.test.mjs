@@ -23,6 +23,12 @@ test("a tool with no public source says so, and text is kept to one line", () =>
   assert.equal(line, `- X: Does a thing. (${siteUrl}/t/x/; no public source yet)`);
 });
 
+test("a live tool links its app: on this site or off it", () => {
+  const at = (liveUrl) => toolCatalog([{ label: "X", mount: "x", tagline: "T", repoUrl: "r", liveUrl }], siteUrl);
+  assert.ok(at("/x/").endsWith(`; live app or demo ${siteUrl}/x/)`));
+  assert.ok(at("https://shop.example.com").endsWith("; live app or demo https://shop.example.com)"));
+});
+
 test("every scope gives a complete, different prompt with nothing unfilled", () => {
   const prompts = SCOPES.map((s) => buildPrompt({ scope: s.id, catalog, siteUrl, focus: ["Portunus", "Heimdall"] }));
   assert.equal(new Set(prompts).size, SCOPES.length);

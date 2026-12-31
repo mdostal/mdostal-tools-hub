@@ -29,14 +29,15 @@ export default function PromptPicker({ catalog, siteUrl, focus }: { catalog: str
     }
     setState(next);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setState("idle"), 4000);
+    // The Ctrl+C help stays until the next action; only "Copied" fades.
+    if (next === "copied") timer.current = window.setTimeout(() => setState("idle"), 4000);
   }
 
   return (
     <section aria-labelledby="prompt-title" className="rounded-[var(--radius-lg)] border border-border-strong bg-surface p-4 sm:p-5">
-      <h2 id="prompt-title" className="text-pretty text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+      <p id="prompt-title" className="text-pretty text-lg font-semibold tracking-tight text-foreground sm:text-xl">
         Copy this prompt to see if any of these tools are useful for something you&rsquo;re doing
-      </h2>
+      </p>
       <p className="mt-1 max-w-3xl text-pretty text-sm leading-relaxed text-muted">
         Paste it into Claude Code, Codex or another coding agent. It reads your work, scores every tool, and writes a setup prompt for each one that fits.
       </p>
