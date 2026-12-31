@@ -1623,6 +1623,83 @@
       }
     }
   },
+  "kuebiko": {
+    "label": "Kuebiko",
+    "tagline": "A learning engine for one person that only counts what you prove",
+    "description": "Kuebiko finds out what you know, works out what to learn next and says why, teaches and tests you, and only counts what you prove. It runs on your own computer and keeps its record there. It works for anything: extending a skill set at work, studying for an exam, or your own notes on any subject. The name honours Kuebiko (久延毘古), the kami of knowledge. This app is a tool and is not him.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "A graph of what you know",
+        "body": "Your concepts and the links between them, each with three stages: learned, applied and tested. All three make a concept proven. A claim or an import never proves anything by itself."
+      },
+      {
+        "title": "Next steps, with reasons",
+        "body": "It proposes what to learn next from your own record. What you are failing comes first, and every suggestion says why."
+      },
+      {
+        "title": "Questions are checked before you see them",
+        "body": "A model writes the questions, with your own key. A second call answers each one without seeing the right answer, and a question whose answers do not agree is thrown away."
+      },
+      {
+        "title": "Roles and exam subjects",
+        "body": "Discover shows what a role shares with one you may know. The exam subjects are for the FAA Part 107 knowledge test and the Claude Certified Developer - Foundations exam, written from the issuers’ public documents. Neither the FAA nor Anthropic made or approved them."
+      },
+      {
+        "title": "You approve what is written back",
+        "body": "Nothing about what you proved is sent to gigradar or Sosia until you approve that exact text."
+      },
+      {
+        "title": "Fed by what you already have",
+        "body": "It reads your experience from gigradar, what Sosia says you know, .md and .txt notes, notes from Mnemosyne and call notes from Cardea. Each is optional."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/kuebiko && cd kuebiko && npm ci && npm run build",
+      "firstRun": "node apps/kuebiko/bin/kuebiko.js demo"
+    },
+    "repoUrl": "https://github.com/mdostal/kuebiko",
+    "pagesUrl": "https://mdostal.github.io/kuebiko/",
+    "liveUrl": null,
+    "caseStudyUrl": null,
+    "prUrl": null,
+    "license": "MIT",
+    "logo": "/media/kuebiko/logo.svg",
+    "screenshot": "/media/kuebiko/shot-1.webp",
+    "screenshotAlt": "The Graph screen of Kuebiko with the concept PostgreSQL open. It is proven: learned, applied and tested each have a date. Other concepts and the links between them stand beside it.",
+    "gallery": [
+      {
+        "src": "/media/kuebiko/shot-2.webp",
+        "alt": "The Next steps screen in dark mode. Observability is first and marked Failing, with the reason: You missed 3 of your last 3 questions on Observability; mastery is 25%. Gaps from the record follow.",
+        "caption": "Next steps, with the reason for each",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-3.webp",
+        "alt": "A Session on PostgreSQL. The question is above a line and the learner’s answer below it, marked Correct. PostgreSQL is now proven and comes back on 4 January.",
+        "caption": "A marked answer that collected the last stage",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-4.webp",
+        "alt": "The Progress screen: 1 of 38 concepts proven. Observability needs work, with 0 of the last 3 answers correct.",
+        "caption": "Progress",
+        "width": 1600,
+        "height": 1000
+      },
+      {
+        "src": "/media/kuebiko/shot-5.webp",
+        "alt": "Discover in dark mode with the role Site reliability engineer looked up. It is compared with system administrator: the parts they share, and the new ones, using an error budget and automating routine operations.",
+        "caption": "Discover: a role, and what is new in it",
+        "width": 1600,
+        "height": 1000
+      }
+    ],
+    "highlights": []
+  },
   "mapstack": {
     "label": "MapStack US",
     "tagline": "Stack 41 public datasets on one US map and find what matters to you",
@@ -2374,6 +2451,46 @@
     "category": "pantheon",
     "description": "Pantheon is the umbrella for the agent tools listed here. Each one runs on its own, and together they give AI agents memory, secrets they never see, health-aware routing, planning and a human review step."
   },
+  "plugin-hive": {
+    "label": "Plugin Hive",
+    "tagline": "A team of AI specialists for Claude Code, from kickoff to ship",
+    "description": "Hive is a Claude Code plugin that works like a small software team. Analysts, architects, developers, testers and reviewers plan, design, build and test a project in set phases, and stop where your judgment matters. Built at Firefly Events while shipping its own products, and open source.",
+    "category": "oss-tool",
+    "features": [
+      {
+        "title": "Specialised agents",
+        "body": "25 personas work together through structured workflows, and you can add your own agents, skills and teams."
+      },
+      {
+        "title": "Plan before code",
+        "body": "A requirement becomes stories with their dependencies, and the plan is pressure-tested before anything is built."
+      },
+      {
+        "title": "Brand and design first",
+        "body": "Its own skills cover brand, logo, design tokens, wireframes, design review and a check of the finished screens."
+      },
+      {
+        "title": "Tests and review built in",
+        "body": "A test swarm runs the tests, files the bugs and routes the fixes. A structured review follows each story."
+      },
+      {
+        "title": "Works across models",
+        "body": "Implementation can go to OpenAI Codex while Claude runs the work and reviews it."
+      }
+    ],
+    "quickstart": {
+      "install": "/plugin marketplace add firefly-events/plugin-hive\n/plugin install plugin-hive@firefly-events/plugin-hive",
+      "firstRun": "/hive:kickoff"
+    },
+    "repoUrl": "https://github.com/firefly-events/plugin-hive",
+    "pagesUrl": null,
+    "liveUrl": null,
+    "caseStudyUrl": null,
+    "prUrl": null,
+    "license": "Apache-2.0",
+    "logo": "/media/plugin-hive/logo.svg",
+    "highlights": []
+  },
   "portunus": {
     "label": "Portunus",
     "tagline": "Secret broker: agents use secrets by name, and never see the value",
@@ -2641,6 +2758,48 @@
     ],
     "video": "/media/rolodex/demo-720.mp4",
     "poster": "/media/rolodex/poster.webp"
+  },
+  "sosia": {
+    "label": "Sosia",
+    "tagline": "A digital twin that can prove what it says",
+    "description": "Sosia keeps what one person has done, knows and said, with the source behind every piece. Ask it something and you get an answer with a link, down to the minute in a recording. Ask it something it does not know and it says \"let me check\", never \"no\". It is early: an app you download, fill and talk to, for one person, on your own computer. Expect rough edges and keep a backup.",
+    "category": "oss-tool",
+    "features": [
+      {
+        "title": "Every answer has its source",
+        "body": "Skills show their level, proof and last use, and each link opens the document line or the turn in a recording it came from."
+      },
+      {
+        "title": "Nothing becomes true without your yes",
+        "body": "What a document or a program suggests waits, beside the words it read. A no keeps it out for good."
+      },
+      {
+        "title": "Fed by your own material",
+        "body": "It takes documents, transcripts, a LinkedIn export, folders you name and your own commits. A folder you refuse is never opened."
+      },
+      {
+        "title": "Agents may ask, not decide",
+        "body": "Over MCP an agent can find, open and check what is on file, and may suggest something. A suggestion changes no answer until you decide."
+      },
+      {
+        "title": "Forget a source",
+        "body": "It first says what goes with a source, then takes it out of the record, the index and the kept files."
+      }
+    ],
+    "quickstart": {
+      "install": "git clone https://github.com/mdostal/sosia.git && cd sosia && npm ci",
+      "firstRun": "node src/cli.ts demo"
+    },
+    "repoUrl": "https://github.com/mdostal/sosia",
+    "pagesUrl": null,
+    "liveUrl": null,
+    "caseStudyUrl": null,
+    "prUrl": null,
+    "license": "MIT",
+    "logo": "/media/sosia/logo.svg",
+    "screenshot": "/media/sosia/shot-1.webp",
+    "screenshotAlt": "Sosia's record of a made-up person: skills with their level, proof and last use, and one source open beside them.",
+    "highlights": []
   },
   "study-tracker": {
     "label": "Medical Study Tracker",

@@ -37,7 +37,7 @@ pnpm dev                     # http://localhost:3000
 
 ### Scripts
 
-- [`scripts/build-tool-content.mjs`](scripts/build-tool-content.mjs) rebuilds `tools.json` and `public/media/` from each tool's `tool-card.json`, its Ariadne case (`case.json` and `numbers.json`, so every number on a page is sourced) and its demo video. Videos are transcoded to 720p H.264, about 1 MB each. It needs ImageMagick 7 and ffmpeg.
+- [`scripts/build-tool-content.mjs`](scripts/build-tool-content.mjs) rebuilds `tools.json` and `public/media/` from each tool's `tool-card.json`, its Ariadne case (`case.json` and `numbers.json`, so every number on a page is sourced) and its demo video. A card's `screenshots` may be paths or `{file, alt, caption}` objects; paths are read from the current directory or the card's folder, and the card's alt text and captions are used as given. Videos are transcoded to 720p H.264, about 1 MB each. It needs ImageMagick 7 and ffmpeg.
   ```sh
   node scripts/build-tool-content.mjs --cards <case-studies dir> --cases <ariadne cases dir> --videos <videos dir>
   ```

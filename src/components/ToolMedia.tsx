@@ -31,7 +31,7 @@ export default function ToolMedia({ tool }: { tool: ToolEntry }) {
   if (poster) {
     return (
       <div className={`${frame} aspect-[16/10]`}>
-        <Image src={poster} alt={`${tool.label} screenshot`} fill priority sizes="(min-width: 1024px) 1100px, 100vw" className="object-cover object-top" />
+        <Image src={poster} alt={(!tool.poster && tool.screenshotAlt) || `${tool.label} screenshot`} fill priority sizes="(min-width: 1024px) 1100px, 100vw" className="object-cover object-top" />
       </div>
     );
   }

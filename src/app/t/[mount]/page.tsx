@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: pageUrl(tool),
       siteName: siteConfig.pageTitle,
       type: "website",
-      images: [{ url: image, alt: `${tool.label} screenshot` }],
+      images: [{ url: image, alt: (!tool.poster && tool.screenshotAlt) || `${tool.label} screenshot` }],
       ...(tool.video ? { videos: [{ url: abs(tool.video)! }] } : {}),
     },
     twitter: { card: "summary_large_image", title, description, images: [image] },
