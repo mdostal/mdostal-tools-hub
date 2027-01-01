@@ -8,6 +8,52 @@ import GroupedToolSections, { UmbrellaCard, type ToolGroup } from "./GroupedTool
 
 export const revalidate = 300;
 
+/** Home-page structured data: who publishes the site (Organization), the site itself (WebSite), and the
+ *  directory as an ItemList whose items share @ids with each tool page's SoftwareApplication (t/[mount]/page.tsx). */
+function jsonLd(tools: ToolEntry[]) {
+  const home = `${siteConfig.siteUrl}/`;
+  const org = `${home}#organization`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": org,
+        name: siteConfig.siteName,
+        url: home,
+        logo: { "@type": "ImageObject", url: `${siteConfig.siteUrl}/brand/icon-512.png`, width: 512, height: 512 },
+        // sameAs sits on the person: the GitHub profile and personal site are the owner's, not the site's.
+        founder: { "@type": "Person", name: siteConfig.ownerName, url: siteConfig.ownerUrl || undefined, sameAs: [siteConfig.githubProfileUrl, siteConfig.ownerUrl].filter(Boolean) },
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${home}#website`,
+        name: siteConfig.pageTitle,
+        url: home,
+        description: siteConfig.pageDescription,
+        inLanguage: "en",
+        publisher: { "@id": org },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${home}#tools`,
+        name: siteConfig.pageTitle,
+        numberOfItems: tools.length,
+        itemListElement: tools.map((t, i) => {
+          const url = `${siteConfig.siteUrl}/t/${t.mount}/`;
+          return {
+            "@type": "ListItem",
+            position: i + 1,
+            url,
+            // No `url` here: the tool page gives this @id its own url (what /<mount>/ opens), so repeating the About page would conflict.
+            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, mainEntityOfPage: url, description: t.description || t.tagline, applicationCategory: "DeveloperApplication" },
+          };
+        }),
+      },
+    ],
+  };
+}
+
 export default async function Home() {
   const TOOLS = await getTools();
   // Grouping is a caller-side decision (GroupedToolSections has no notion of
@@ -50,6 +96,7 @@ export default async function Home() {
 
   return (
     <main id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd([...live, ...(umbrella ? [umbrella] : []), ...pantheon, ...oss])).replace(/</g, "\\u003c") }} />
       <section className="relative overflow-hidden border-b border-border">
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_85%_-10%,color-mix(in_srgb,var(--accent)_16%,transparent),transparent_70%)]" />
         <div className="relative mx-auto w-full max-w-6xl px-5 pt-5 sm:px-6 sm:pt-6">
