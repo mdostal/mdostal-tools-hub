@@ -353,6 +353,54 @@
     "video": "/media/auriga/demo-720.mp4",
     "poster": "/media/auriga/poster.webp"
   },
+  "cardea": {
+    "label": "Cardea",
+    "tagline": "An AI receptionist you run on your own computer",
+    "description": "Cardea talks with people who call or write, finds out who they are and what they want, then puts them through, books a time or takes a message by your rules. You set it up in your browser and can talk to it there before anybody else does. The first release is for people who like to try early software: phone calls and meetings passed the automated tests but are not proven with real services yet.",
+    "category": "oss-tool",
+    "status": "pages-only",
+    "features": [
+      {
+        "title": "Set up in the browser",
+        "body": "Give it your web address and it suggests a receptionist you can talk to on the same page."
+      },
+      {
+        "title": "Your rules",
+        "body": "Say who always gets through, who never does, what is urgent and what it may never say."
+      },
+      {
+        "title": "It never says yes for you",
+        "body": "A reply that agrees to an offer, a price or terms is replaced before anyone hears it."
+      },
+      {
+        "title": "Every part can be swapped",
+        "body": "Phone company, model, voice, calendar and memory each plug in and can be changed in settings."
+      },
+      {
+        "title": "Facts you approved",
+        "body": "Callers hear only facts about your company that you checked and approved."
+      }
+    ],
+    "quickstart": {
+      "install": "curl -fsSL https://raw.githubusercontent.com/mdostal/cardea/main/scripts/install | bash",
+      "firstRun": "cardea setup browser"
+    },
+    "repoUrl": "https://github.com/mdostal/cardea",
+    "pagesUrl": "https://mdostal.github.io/cardea/",
+    "liveUrl": null,
+    "license": "MIT",
+    "logo": "/media/cardea/logo.svg",
+    "screenshot": "/media/cardea/shot-1.webp",
+    "gallery": [
+      {
+        "src": "/media/cardea/shot-2.webp",
+        "alt": "Cardea's set-up in dark mode: naming the assistant and choosing its manner",
+        "caption": "The set-up, in the browser demo",
+        "width": 1600,
+        "height": 1000
+      }
+    ]
+  },
   "cleanup-tools": {
     "label": "Cleanup Tools",
     "tagline": "Preview file moves and deletions, then approve them before anything runs.",
@@ -1473,7 +1521,7 @@
   "human-review": {
     "label": "Human Review",
     "tagline": "Approve the exact text before an agent sends it, with your passkey",
-    "description": "Human Review holds what an agent wants to send or do until a person has seen the exact text and approved it with a passkey. The approval works once, for that text only, and ends if the conversation moves on. You run it on your own computer and answer from a phone or laptop. The first release has a sample sending app and no ready connection to a mail or social service.",
+    "description": "Human Review holds what an agent wants to send or do until a person has seen the exact text and approved it with a passkey. The approval works once, for that text only, and ends if the conversation moves on. You run it on your own computer and answer from a phone or laptop. It comes with a sample sending app, an MCP server for agents and a client library. No mail or social service is connected yet.",
     "category": "pantheon",
     "status": "pages-only",
     "features": [
@@ -1491,11 +1539,15 @@
       },
       {
         "title": "Warnings before you decide",
-        "body": "It points out an unanswered message, a price, a possible placeholder and hidden characters."
+        "body": "It quotes the message you haven't answered, and points out a price, a possible placeholder and hidden characters. Approving despite an unanswered message or a placeholder takes a second press."
       },
       {
         "title": "Agent guard",
         "body": "A hook stops Claude Code from clicking and typing on mail and social sites. The Codex version is not tested yet."
+      },
+      {
+        "title": "A history you can check",
+        "body": "It shows who approved what, how, and what the approval was used for. A changed log is noticed and stops every approval."
       }
     ],
     "quickstart": {
@@ -1511,12 +1563,65 @@
     "gallery": [
       {
         "src": "/media/human-review/shot-2.webp",
-        "alt": "Human Review in dark mode: a made-up email to approve, with the conversation above it",
+        "alt": "Human Review in dark mode: a made-up email to approve, with the conversation below it",
         "caption": "A request in dark mode",
         "width": 1600,
         "height": 1000
+      },
+      {
+        "src": "/media/human-review/shot-3.webp",
+        "alt": "Human Review on a phone: a made-up email with a warning about an unanswered message",
+        "caption": "A request with a warning, on a phone",
+        "width": 390,
+        "height": 844
       }
-    ]
+    ],
+    "metrics": [
+      {
+        "label": "Mean screen complexity, desktop",
+        "before": 24.3,
+        "after": 22.4,
+        "note": "0 to 100, first and last round",
+        "better": "lower"
+      },
+      {
+        "label": "Mean screen complexity, phone",
+        "before": 21.9,
+        "after": 19.7,
+        "note": "390 px, first and last round",
+        "better": "lower"
+      },
+      {
+        "label": "App panel score",
+        "before": 6.25,
+        "after": 6.41,
+        "note": "30 simulated personas, 1 to 10, first and last round",
+        "better": "higher"
+      },
+      {
+        "label": "Site panel score",
+        "before": 6.59,
+        "after": 6.75,
+        "note": "30 simulated personas, 1 to 10, first and last round",
+        "better": "higher"
+      }
+    ],
+    "prUrl": "https://github.com/mdostal/human-review/pull/25",
+    "beforeAfter": {
+      "label": "Human Review, a request with two warnings",
+      "before": {
+        "src": "/media/human-review/before.webp",
+        "alt": "A made-up email with warnings, before the new look",
+        "width": 1265,
+        "height": 800
+      },
+      "after": {
+        "src": "/media/human-review/after.webp",
+        "alt": "The same request with the new look: the unanswered message is quoted in its warning",
+        "width": 1265,
+        "height": 800
+      }
+    }
   },
   "mapstack": {
     "label": "MapStack US",
