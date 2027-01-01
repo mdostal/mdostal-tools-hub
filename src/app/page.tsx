@@ -44,7 +44,9 @@ function jsonLd(tools: ToolEntry[]) {
           return {
             "@type": "ListItem",
             position: i + 1,
-            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, url, description: t.tagline || t.description, applicationCategory: "DeveloperApplication" },
+            url,
+            // No `url` here: the tool page gives this @id its own url (what /<mount>/ opens), so repeating the About page would conflict.
+            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, mainEntityOfPage: url, description: t.tagline || t.description, applicationCategory: "DeveloperApplication" },
           };
         }),
       },
