@@ -22,8 +22,8 @@ function jsonLd(tools: ToolEntry[]) {
         name: siteConfig.siteName,
         url: home,
         logo: { "@type": "ImageObject", url: `${siteConfig.siteUrl}/brand/icon-512.png`, width: 512, height: 512 },
-        founder: { "@type": "Person", name: siteConfig.ownerName, url: siteConfig.ownerUrl || undefined },
-        sameAs: [siteConfig.githubProfileUrl, siteConfig.ownerUrl].filter(Boolean),
+        // sameAs sits on the person: the GitHub profile and personal site are the owner's, not the site's.
+        founder: { "@type": "Person", name: siteConfig.ownerName, url: siteConfig.ownerUrl || undefined, sameAs: [siteConfig.githubProfileUrl, siteConfig.ownerUrl].filter(Boolean) },
       },
       {
         "@type": "WebSite",
@@ -46,7 +46,7 @@ function jsonLd(tools: ToolEntry[]) {
             position: i + 1,
             url,
             // No `url` here: the tool page gives this @id its own url (what /<mount>/ opens), so repeating the About page would conflict.
-            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, mainEntityOfPage: url, description: t.tagline || t.description, applicationCategory: "DeveloperApplication" },
+            item: { "@type": "SoftwareApplication", "@id": `${url}#software`, name: t.label, mainEntityOfPage: url, description: t.description || t.tagline, applicationCategory: "DeveloperApplication" },
           };
         }),
       },
